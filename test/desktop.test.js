@@ -34,3 +34,13 @@ test("release checksum script is present", () => {
   assert.equal(pkg.scripts["release:checksums"], "node scripts/checksums.js");
   assert.equal(fs.existsSync(path.resolve(__dirname, "../scripts/checksums.js")), true);
 });
+
+test("desktop UI ships Russian and English localization", () => {
+  const html = fs.readFileSync(path.resolve(__dirname, "../public/index.html"), "utf8");
+  const app = fs.readFileSync(path.resolve(__dirname, "../public/app.js"), "utf8");
+  assert.match(html, /data-language="ru"/);
+  assert.match(html, /data-language="en"/);
+  assert.match(app, /localStorage\.setItem\("shelf\.language"/);
+  assert.match(app, /ru:\s*\{/);
+  assert.match(app, /en:\s*\{/);
+});

@@ -1,16 +1,59 @@
-const state = { files: [], root: "", filtered: [], resultTotal: 0, searchRequest: 0, annotations: {}, favoriteOnly: false };
+const state = { files: [], root: "", filtered: [], resultTotal: 0, searchRequest: 0, annotations: {}, collection: "all", folderFilter: "", compact: false, language: localStorage.getItem("shelf.language") || "ru" };
+
+const messages = {
+  ru: {
+    localOnly: "Только на этом устройстве", howItWorks: "Как это работает?", personalCatalog: "Личный файловый каталог", heroTitle: "Найдите то, что<br />когда-то сохранили.", heroText: "Shelf читает выбранную папку, собирает аккуратный каталог и помогает быстро добраться до нужного файла. Ничего не загружается в интернет.", folderToScan: "Папка для разбора", choose: "Выбрать…", scanFolder: "Разобрать папку", scanExclusions: "Исключения сканирования", doNotIndex: "Не индексировать", exclusionsHelp: "Точные имена папок и файлов или маски расширений через запятую. Скрытые элементы и node_modules исключаются всегда.", recentCatalogs: "Недавние каталоги", noAccount: "Без регистрации", noCloud: "Без облака", noChanges: "Без изменений файлов", catalog: "Каталог", refreshIndex: "Обновить индекс", anotherFolder: "Другая папка", overview: "Обзор", files: "Файлы", insights: "Разбор", fileLocations: "Где лежат файлы", bySize: "По объёму", recentChanges: "Последние изменения", sevenDays: "7 дней", allFiles: "Все файлы", recent: "Недавние", large: "Крупные", withoutText: "Без текста", favorites: "Избранное", searchPlaceholder: "Название, папка или содержимое…", newestFirst: "Сначала новые", byName: "По названию", largestFirst: "Сначала большие", denser: "Плотнее", nothingFound: "Ничего не найдено", nothingFoundHelp: "Попробуйте сократить запрос или выбрать другой тип файла.", canReclaim: "Можно освободить", downloadReport: "Скачать отчёт", sinceLastScan: "С последнего сканирования", exactDuplicates: "Точные дубликаты", largestFiles: "Самые большие файлы", topEight: "Топ-8", needsAttention: "Требуют внимания", buildingCatalog: "Собираем каталог…", largeFolderTime: "Большой папке может понадобиться немного времени", stopScan: "Остановить сканирование", howItWorksEyebrow: "Принцип работы", filesStayYours: "Ваши файлы остаются вашими.", privacyExplanation: "Shelf запускается локально и читает только ту папку, которую вы указали. Приложение не перемещает, не переименовывает и не удаляет файлы.", chooseFolderStep: "Вы выбираете папку.", chooseFolderStepText: "Можно указать Downloads, Documents или любой полный путь.", buildCatalogStep: "Shelf строит каталог.", buildCatalogStepText: "Сохраняются названия, размеры, даты и короткие превью текстовых файлов.", findFileStep: "Вы находите нужное.", findFileStepText: "Поиск работает по названию, пути и доступному текстовому содержимому.", addFavorite: "Добавить в избранное", tags: "Теги", tagsPlaceholder: "работа, чеки, проект", note: "Заметка", notePlaceholder: "Почему этот файл важен или что с ним сделать", saveNotes: "Сохранить пометки", copyPath: "Скопировать путь", revealFile: "Показать в Finder", allTypes: "Все типы", rootFolder: "Корень каталога"
+  },
+  en: {
+    localOnly: "On this device only", howItWorks: "How does it work?", personalCatalog: "Personal file catalog", heroTitle: "Find what you<br />saved long ago.", heroText: "Shelf reads a folder you choose, builds a tidy catalog, and helps you get back to any file. Nothing is uploaded to the internet.", folderToScan: "Folder to catalog", choose: "Choose…", scanFolder: "Catalog folder", scanExclusions: "Scan exclusions", doNotIndex: "Do not index", exclusionsHelp: "Comma-separated exact folder or file names and extension patterns. Hidden items and node_modules are always excluded.", recentCatalogs: "Recent catalogs", noAccount: "No account", noCloud: "No cloud", noChanges: "No file changes", catalog: "Catalog", refreshIndex: "Refresh index", anotherFolder: "Another folder", overview: "Overview", files: "Files", insights: "Insights", fileLocations: "Where files live", bySize: "By size", recentChanges: "Recent changes", sevenDays: "7 days", allFiles: "All files", recent: "Recent", large: "Large", withoutText: "No text", favorites: "Favorites", searchPlaceholder: "Name, folder, or contents…", newestFirst: "Newest first", byName: "By name", largestFirst: "Largest first", denser: "Compact", nothingFound: "Nothing found", nothingFoundHelp: "Try a shorter query or select another file type.", canReclaim: "Reclaimable", downloadReport: "Download report", sinceLastScan: "Since the last scan", exactDuplicates: "Exact duplicates", largestFiles: "Largest files", topEight: "Top 8", needsAttention: "Needs attention", buildingCatalog: "Building catalog…", largeFolderTime: "A large folder may take a little while", stopScan: "Stop scanning", howItWorksEyebrow: "How it works", filesStayYours: "Your files stay yours.", privacyExplanation: "Shelf runs locally and reads only the folder you choose. It never moves, renames, or deletes your files.", chooseFolderStep: "Choose a folder.", chooseFolderStepText: "Use Downloads, Documents, or any full path.", buildCatalogStep: "Shelf builds a catalog.", buildCatalogStepText: "It records names, sizes, dates, and short previews of text files.", findFileStep: "Find what you need.", findFileStepText: "Search works across names, paths, and available text content.", addFavorite: "Add to favorites", tags: "Tags", tagsPlaceholder: "work, receipts, project", note: "Note", notePlaceholder: "Why this file matters or what to do with it", saveNotes: "Save notes", copyPath: "Copy path", revealFile: "Show in file manager", allTypes: "All types", rootFolder: "Catalog root"
+  }
+};
+
+const typeNames = { "Без расширения": "No extension", "Документ": "Document", "Текст": "Text", "Таблица": "Spreadsheet", "Изображение": "Image", "Аудио": "Audio", "Видео": "Video", "Архив": "Archive", "Установщик": "Installer", "Код": "Code" };
+const t = (key) => messages[state.language][key] || messages.ru[key] || key;
+const locale = () => state.language === "en" ? "en-US" : "ru-RU";
+const displayType = (type) => state.language === "en" ? (typeNames[type] || type) : type;
+const countLabel = (count, singular, pluralForm) => state.language === "en" ? `${count} ${count === 1 ? singular : pluralForm}` : `${count} ${plural(count, singular)}`;
 
 const $ = (selector) => document.querySelector(selector);
+const $$ = (selector) => [...document.querySelectorAll(selector)];
 const elements = {
   intro: $("#intro"), workspace: $("#workspace"), form: $("#scanForm"), directory: $("#directory"),
   suggestions: $("#suggestions"), loading: $("#loading"), toast: $("#toast"), folderTitle: $("#folderTitle"),
   folderPath: $("#folderPath"), stats: $("#stats"), search: $("#search"), typeFilter: $("#typeFilter"),
   sortOrder: $("#sortOrder"), resultCount: $("#resultCount"), scanNote: $("#scanNote"), fileList: $("#fileList"),
   emptyState: $("#emptyState"), helpDialog: $("#helpDialog"), recentCatalogs: $("#recentCatalogs"), recentList: $("#recentList"),
-  filesView: $("#filesView"), insightsView: $("#insightsView"), fileDialog: $("#fileDialog")
+  overviewView: $("#overviewView"), filesView: $("#filesView"), insightsView: $("#insightsView"), fileDialog: $("#fileDialog")
 };
 
 const escapeHtml = (value = "") => value.replace(/[&<>'"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[char]);
+
+function applyStaticTranslations() {
+  document.documentElement.lang = state.language;
+  document.title = state.language === "en" ? "Shelf — local file archive" : "Shelf — локальный архив";
+  document.querySelector('meta[name="description"]').content = state.language === "en" ? "Shelf — a private local catalog and search for your files" : "Shelf — локальный каталог и поиск по вашим файлам";
+  $$('[data-i18n]').forEach((element) => { element.textContent = t(element.dataset.i18n); });
+  $$('[data-i18n-html]').forEach((element) => { element.innerHTML = t(element.dataset.i18nHtml); });
+  $$('[data-i18n-placeholder]').forEach((element) => { element.placeholder = t(element.dataset.i18nPlaceholder); });
+  $$(".language-switch button").forEach((button) => {
+    const active = button.dataset.language === state.language;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+}
+
+function setLanguage(language) {
+  if (!messages[language]) return;
+  const activeView = $(".view-switch button.active")?.dataset.view || "overview";
+  state.language = language;
+  localStorage.setItem("shelf.language", language);
+  applyStaticTranslations();
+  if (state.scanMeta) {
+    renderWorkspace(state.scanMeta);
+    selectView(activeView);
+  }
+  loadDefaults().catch(() => showToast(state.language === "en" ? "Could not load quick folders" : "Не удалось загрузить быстрые папки"));
+}
 
 async function chooseNativeDirectory() {
   if (!window.shelfDesktop) return;
@@ -28,17 +71,17 @@ if (window.shelfDesktop) {
 }
 
 function formatBytes(bytes) {
-  if (!bytes) return "0 Б";
-  const units = ["Б", "КБ", "МБ", "ГБ", "ТБ"];
+  if (!bytes) return state.language === "en" ? "0 B" : "0 Б";
+  const units = state.language === "en" ? ["B", "KB", "MB", "GB", "TB"] : ["Б", "КБ", "МБ", "ГБ", "ТБ"];
   const index = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
-  return `${new Intl.NumberFormat("ru-RU", { maximumFractionDigits: index ? 1 : 0 }).format(bytes / 1024 ** index)} ${units[index]}`;
+  return `${new Intl.NumberFormat(locale(), { maximumFractionDigits: index ? 1 : 0 }).format(bytes / 1024 ** index)} ${units[index]}`;
 }
 
 function formatDate(value) {
   const date = new Date(value);
   const now = new Date();
-  if (date.toDateString() === now.toDateString()) return `Сегодня, ${date.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })}`;
-  return date.toLocaleDateString("ru-RU", { day: "2-digit", month: "short", year: date.getFullYear() === now.getFullYear() ? undefined : "numeric" });
+  if (date.toDateString() === now.toDateString()) return `${state.language === "en" ? "Today" : "Сегодня"}, ${date.toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" })}`;
+  return date.toLocaleDateString(locale(), { day: "2-digit", month: "short", year: date.getFullYear() === now.getFullYear() ? undefined : "numeric" });
 }
 
 function showToast(message) {
@@ -57,12 +100,15 @@ async function loadDefaults() {
     elements.recentList.innerHTML = data.recent.map((item) => `<button class="recent-item" type="button" data-root="${escapeHtml(item.root)}"><b>${escapeHtml(item.root)}</b><span>${formatBytes(item.totalSize)}</span><span>${formatDate(item.scannedAt)}</span></button>`).join("");
   }
   $("#ignoredPatterns").value = localStorage.getItem("shelf.ignoredPatterns") || "";
+  state.compact = localStorage.getItem("shelf.compact") === "true";
+  $("#viewDensity").setAttribute("aria-pressed", String(state.compact));
+  elements.fileList.classList.toggle("compact", state.compact);
 }
 
 async function scan(directory) {
   elements.loading.hidden = false;
-  $("#loadingTitle").textContent = "Собираем каталог…";
-  $("#loadingDetail").textContent = "Подготовка";
+  $("#loadingTitle").textContent = t("buildingCatalog");
+  $("#loadingDetail").textContent = state.language === "en" ? "Preparing" : "Подготовка";
   try {
     const ignoredPatterns = $("#ignoredPatterns").value.split(",").map((item) => item.trim()).filter(Boolean);
     localStorage.setItem("shelf.ignoredPatterns", $("#ignoredPatterns").value);
@@ -79,8 +125,8 @@ async function scan(directory) {
       if (status.status === "error") throw new Error(status.error);
       if (status.status === "complete") data = status.result;
       else {
-        $("#loadingTitle").textContent = `${new Intl.NumberFormat("ru-RU").format(status.progress.files)} ${plural(status.progress.files, ["файл", "файла", "файлов"])}`;
-        $("#loadingDetail").textContent = status.progress.directory || "Читаем папку";
+        $("#loadingTitle").textContent = state.language === "en" ? countLabel(status.progress.files, "file", "files") : countLabel(status.progress.files, ["файл", "файла", "файлов"]);
+        $("#loadingDetail").textContent = status.progress.directory || (state.language === "en" ? "Reading folder" : "Читаем папку");
       }
     }
     state.files = data.files;
@@ -89,7 +135,7 @@ async function scan(directory) {
     state.annotations = data.annotations || {};
     renderWorkspace(data);
   } catch (error) {
-    showToast(error.message || "Не удалось прочитать папку");
+    showToast(error.message || (state.language === "en" ? "Could not read this folder" : "Не удалось прочитать папку"));
   } finally {
     state.activeScanId = null;
     elements.loading.hidden = true;
@@ -108,37 +154,129 @@ async function loadCatalog(root) {
     state.annotations = data.annotations || {};
     renderWorkspace(data);
   } catch (error) {
-    showToast(error.message || "Не удалось открыть каталог");
+    showToast(error.message || (state.language === "en" ? "Could not open this catalog" : "Не удалось открыть каталог"));
   } finally {
     elements.loading.hidden = true;
   }
 }
 
 function renderWorkspace(data) {
+  state.collection = "all";
+  state.folderFilter = "";
+  elements.search.value = "";
+  elements.typeFilter.value = "";
+  document.querySelectorAll("#smartCollections button").forEach((button) => button.classList.toggle("active", button.dataset.collection === "all"));
   const folderName = data.root.split("/").filter(Boolean).at(-1) || data.root;
   elements.folderTitle.textContent = folderName;
   elements.folderPath.textContent = data.root;
   elements.stats.innerHTML = [
-    [new Intl.NumberFormat("ru-RU").format(data.summary.count), "файлов в каталоге"],
-    [formatBytes(data.summary.totalSize), "общий объём"],
-    [new Intl.NumberFormat("ru-RU").format(data.summary.recent), "изменено за 7 дней"],
-    [formatBytes(data.summary.reclaimable), "можно освободить"]
+    [new Intl.NumberFormat(locale()).format(data.summary.count), state.language === "en" ? "files in catalog" : "файлов в каталоге"],
+    [formatBytes(data.summary.totalSize), state.language === "en" ? "total size" : "общий объём"],
+    [new Intl.NumberFormat(locale()).format(data.summary.recent), state.language === "en" ? "changed in 7 days" : "изменено за 7 дней"],
+    [formatBytes(data.summary.reclaimable), state.language === "en" ? "reclaimable" : "можно освободить"]
   ].map(([value, label]) => `<div class="stat"><b>${value}</b><span>${label}</span></div>`).join("");
 
   const types = Object.entries(data.summary.byType).sort((a, b) => b[1] - a[1]);
-  elements.typeFilter.innerHTML = `<option value="">Все типы</option>${types.map(([type, count]) => `<option value="${escapeHtml(type)}">${escapeHtml(type)} · ${count}</option>`).join("")}`;
-  const indexDetails = `${data.summary.searchableCount || 0} с текстом${data.summary.pdfSearchableCount ? ` · PDF: ${data.summary.pdfSearchableCount}` : ""}`;
+  elements.typeFilter.innerHTML = `<option value="">${t("allTypes")}</option>${types.map(([type, count]) => `<option value="${escapeHtml(type)}">${escapeHtml(displayType(type))} · ${count}</option>`).join("")}`;
+  const indexDetails = `${data.summary.searchableCount || 0} ${state.language === "en" ? "with text" : "с текстом"}${data.summary.pdfSearchableCount ? ` · PDF: ${data.summary.pdfSearchableCount}` : ""}`;
   const durationMs = data.scanStats?.durationMs;
-  const durationValue = durationMs ? (durationMs < 100 ? "<0,1" : (durationMs / 1000).toLocaleString("ru-RU", { maximumFractionDigits: 1 })) : "";
-  const duration = durationValue ? ` за ${durationValue} с` : "";
-  const scanDetails = data.scanStats?.reused ? `Переиспользовано: ${data.scanStats.reused}${duration}` : data.cached ? "Сохранённый снимок" : `Каталог собран${duration}`;
-  const ignoredDetails = data.scanStats?.ignored ? ` · исключено: ${data.scanStats.ignored}` : "";
-  elements.scanNote.textContent = data.limited ? "Показаны первые 10 000 файлов" : data.skipped.length ? `Пропущено: ${data.skipped.length} · ${indexDetails}` : `${scanDetails}${ignoredDetails} · ${indexDetails}`;
+  const durationValue = durationMs ? (durationMs < 100 ? (state.language === "en" ? "<0.1" : "<0,1") : (durationMs / 1000).toLocaleString(locale(), { maximumFractionDigits: 1 })) : "";
+  const duration = durationValue ? (state.language === "en" ? ` in ${durationValue}s` : ` за ${durationValue} с`) : "";
+  const scanDetails = data.scanStats?.reused ? `${state.language === "en" ? "Reused" : "Переиспользовано"}: ${data.scanStats.reused}${duration}` : data.cached ? (state.language === "en" ? "Saved snapshot" : "Сохранённый снимок") : `${state.language === "en" ? "Catalog built" : "Каталог собран"}${duration}`;
+  const ignoredDetails = data.scanStats?.ignored ? ` · ${state.language === "en" ? "excluded" : "исключено"}: ${data.scanStats.ignored}` : "";
+  elements.scanNote.textContent = data.limited ? (state.language === "en" ? "Showing the first 10,000 files" : "Показаны первые 10 000 файлов") : data.skipped.length ? `${state.language === "en" ? "Skipped" : "Пропущено"}: ${data.skipped.length} · ${indexDetails}` : `${scanDetails}${ignoredDetails} · ${indexDetails}`;
+  renderOverview(data);
+  renderCollectionCounts(data.files);
   renderInsights(data);
   elements.intro.hidden = true;
   elements.workspace.hidden = false;
+  selectView("overview");
   applyFilters();
   window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function renderOverview(data) {
+  const byType = new Map();
+  for (const file of data.files) {
+    const current = byType.get(file.type) || { type: file.type, size: 0, count: 0 };
+    current.size += file.size;
+    current.count += 1;
+    byType.set(file.type, current);
+  }
+  const types = [...byType.values()].sort((a, b) => b.size - a.size).slice(0, 8);
+  const maxSize = types[0]?.size || 1;
+  $("#archiveShelf").innerHTML = types.map((item) => `
+    <button class="shelf-spine" type="button" data-type="${escapeHtml(item.type)}">
+      <b>${escapeHtml(displayType(item.type))}</b>
+      <small><span>${state.language === "en" ? countLabel(item.count, "file", "files") : countLabel(item.count, ["файл", "файла", "файлов"])}</span><span>${formatBytes(item.size)}</span></small>
+    </button>`).join("");
+  $$("#archiveShelf .shelf-spine").forEach((spine, index) => {
+    spine.style.flexGrow = String(Math.max(.7, Math.sqrt(types[index].size / maxSize) * 3));
+  });
+
+  const folders = new Map();
+  for (const file of data.files) {
+    const top = file.folder === "." ? t("rootFolder") : file.folder.split(/[\\/]/)[0];
+    const current = folders.get(top) || { name: top, size: 0, count: 0 };
+    current.size += file.size;
+    current.count += 1;
+    folders.set(top, current);
+  }
+  const topFolders = [...folders.values()].sort((a, b) => b.size - a.size).slice(0, 8);
+  const largestFolder = topFolders[0]?.size || 1;
+  $("#folderLedger").innerHTML = topFolders.map((folder) => `
+    <button class="folder-row" type="button" data-folder="${escapeHtml(folder.name)}">
+      <b>${escapeHtml(folder.name)}</b>
+      <span class="folder-meter"><i></i></span>
+      <span>${formatBytes(folder.size)}</span>
+    </button>`).join("");
+  $$("#folderLedger .folder-row").forEach((row, index) => {
+    row.querySelector(".folder-meter i").style.width = `${Math.max(3, topFolders[index].size / largestFolder * 100)}%`;
+  });
+
+  const recent = [...data.files].sort((a, b) => new Date(b.modifiedAt) - new Date(a.modifiedAt)).slice(0, 8);
+  $("#activityList").innerHTML = recent.map((file) => `
+    <button class="activity-row" type="button" data-file-id="${file.id}">
+      <b>${escapeHtml(file.name)}</b><span>${formatDate(file.modifiedAt)}</span>
+    </button>`).join("");
+}
+
+function renderCollectionCounts(files) {
+  const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+  const counts = {
+    all: files.length,
+    recent: files.filter((file) => new Date(file.modifiedAt).getTime() >= weekAgo).length,
+    large: files.filter((file) => file.size >= 50 * 1024 * 1024).length,
+    unsearchable: files.filter((file) => !file.contentSource).length,
+    favorites: files.filter((file) => state.annotations[file.path]?.favorite).length
+  };
+  $("#allCollectionCount").textContent = counts.all;
+  $("#recentCollectionCount").textContent = counts.recent;
+  $("#largeCollectionCount").textContent = counts.large;
+  $("#unsearchableCollectionCount").textContent = counts.unsearchable;
+  $("#favoriteCollectionCount").textContent = counts.favorites;
+}
+
+function matchesCollection(file) {
+  if (state.folderFilter) {
+    const top = file.folder === "." ? t("rootFolder") : file.folder.split(/[\\/]/)[0];
+    if (top !== state.folderFilter) return false;
+  }
+  if (state.collection === "recent") return Date.now() - new Date(file.modifiedAt).getTime() <= 7 * 24 * 60 * 60 * 1000;
+  if (state.collection === "large") return file.size >= 50 * 1024 * 1024;
+  if (state.collection === "unsearchable") return !file.contentSource;
+  if (state.collection === "favorites") return Boolean(state.annotations[file.path]?.favorite);
+  return true;
+}
+
+function suggestionText(item) {
+  if (state.language !== "en") return item;
+  return {
+    "old-installers": { title: "Old installers", description: "These installer files have not changed in over a month." },
+    "copy-like": { title: "Possible copies", description: "Their names look like automatically created copies. Contents may differ." },
+    "old-large": { title: "Old large files", description: "Large files older than six months are good candidates for a manual review." },
+    "vague-names": { title: "Vague names", description: "These files may be difficult to find a few months from now." }
+  }[item.id] || item;
 }
 
 function renderInsights(data) {
@@ -147,26 +285,26 @@ function renderInsights(data) {
   const issueCount = data.summary.duplicateCount + suggestions.reduce((sum, item) => sum + item.files.length, 0);
   $("#insightBadge").textContent = issueCount || "";
   $("#reclaimableSize").textContent = formatBytes(data.summary.reclaimable);
-  $("#reclaimableText").textContent = groups.length ? `Найдено ${data.summary.duplicateCount} ${plural(data.summary.duplicateCount, ["лишняя копия", "лишние копии", "лишних копий"])}. Shelf ничего не удаляет автоматически.` : "Точных дубликатов не найдено — в этой папке уже довольно чисто.";
-  $("#duplicateSummary").textContent = groups.length ? `${groups.length} ${plural(groups.length, ["группа", "группы", "групп"])}` : "Чисто";
-  $("#duplicateList").innerHTML = groups.length ? groups.map((group) => `<div class="duplicate-group"><div class="duplicate-group-head"><b>${group.files.length} одинаковых файла</b><b>−${formatBytes(group.reclaimable)}</b></div>${group.files.map((file) => `<div class="duplicate-file">${escapeHtml(file.relativePath)}</div>`).join("")}</div>`).join("") : `<p class="clean-state">Shelf сравнил файлы одинакового размера по содержимому и не нашёл точных копий.</p>`;
+  $("#reclaimableText").textContent = groups.length ? (state.language === "en" ? `Found ${countLabel(data.summary.duplicateCount, "extra copy", "extra copies")}. Shelf never deletes anything automatically.` : `Найдено ${data.summary.duplicateCount} ${plural(data.summary.duplicateCount, ["лишняя копия", "лишние копии", "лишних копий"])}. Shelf ничего не удаляет автоматически.`) : (state.language === "en" ? "No exact duplicates found — this folder is already tidy." : "Точных дубликатов не найдено — в этой папке уже довольно чисто.");
+  $("#duplicateSummary").textContent = groups.length ? (state.language === "en" ? countLabel(groups.length, "group", "groups") : `${groups.length} ${plural(groups.length, ["группа", "группы", "групп"])}`) : (state.language === "en" ? "Clean" : "Чисто");
+  $("#duplicateList").innerHTML = groups.length ? groups.map((group) => `<div class="duplicate-group"><div class="duplicate-group-head"><b>${state.language === "en" ? countLabel(group.files.length, "identical file", "identical files") : `${group.files.length} одинаковых файла`}</b><b>−${formatBytes(group.reclaimable)}</b></div>${group.files.map((file) => `<div class="duplicate-file">${escapeHtml(file.relativePath)}</div>`).join("")}</div>`).join("") : `<p class="clean-state">${state.language === "en" ? "Shelf compared same-size files by content and found no exact copies." : "Shelf сравнил файлы одинакового размера по содержимому и не нашёл точных копий."}</p>`;
   const largest = [...data.files].sort((a, b) => b.size - a.size).slice(0, 8);
   $("#largeFileList").innerHTML = largest.map((file) => `<button class="large-file" type="button" data-file-id="${file.id}"><b>${escapeHtml(file.name)}</b><span>${formatBytes(file.size)}</span></button>`).join("");
-  $("#attentionSummary").textContent = suggestions.length ? `${suggestions.length} ${plural(suggestions.length, ["категория", "категории", "категорий"])}` : "Всё спокойно";
-  $("#attentionList").innerHTML = suggestions.length ? suggestions.map((item) => `<article class="attention-card"><div class="attention-card-head"><h4>${escapeHtml(item.title)}</h4><strong>${item.files.length}</strong></div><p>${escapeHtml(item.description)}</p><div class="attention-files">${item.files.slice(0, 4).map((file) => `<span>${escapeHtml(file.relativePath)}</span>`).join("")}${item.files.length > 4 ? `<span>и ещё ${item.files.length - 4}…</span>` : ""}</div></article>`).join("") : `<p class="clean-state">Shelf не нашёл очевидных кандидатов для ручной проверки.</p>`;
+  $("#attentionSummary").textContent = suggestions.length ? (state.language === "en" ? countLabel(suggestions.length, "category", "categories") : `${suggestions.length} ${plural(suggestions.length, ["категория", "категории", "категорий"])}`) : (state.language === "en" ? "All clear" : "Всё спокойно");
+  $("#attentionList").innerHTML = suggestions.length ? suggestions.map((item) => `<article class="attention-card"><div class="attention-card-head"><h4>${escapeHtml(suggestionText(item).title)}</h4><strong>${item.files.length}</strong></div><p>${escapeHtml(suggestionText(item).description)}</p><div class="attention-files">${item.files.slice(0, 4).map((file) => `<span>${escapeHtml(file.relativePath)}</span>`).join("")}${item.files.length > 4 ? `<span>${state.language === "en" ? `and ${item.files.length - 4} more` : `и ещё ${item.files.length - 4}`}…</span>` : ""}</div></article>`).join("") : `<p class="clean-state">${state.language === "en" ? "Shelf found no obvious candidates for a manual review." : "Shelf не нашёл очевидных кандидатов для ручной проверки."}</p>`;
   renderChanges(data.changes);
 }
 
 function renderChanges(changes) {
   if (!changes || changes.baseline) {
-    $("#changeStatus").textContent = "Создана базовая версия";
-    $("#changeCounts").innerHTML = `<div class="change-count"><b>—</b><span>Сравним при следующем скане</span></div>`;
+    $("#changeStatus").textContent = state.language === "en" ? "Baseline created" : "Создана базовая версия";
+    $("#changeCounts").innerHTML = `<div class="change-count"><b>—</b><span>${state.language === "en" ? "Compare on the next scan" : "Сравним при следующем скане"}</span></div>`;
     $("#changeList").innerHTML = "";
     return;
   }
   const total = changes.counts.added + changes.counts.modified + changes.counts.removed;
-  $("#changeStatus").textContent = total ? `${total} ${plural(total, ["изменение", "изменения", "изменений"])}` : "Без изменений";
-  $("#changeCounts").innerHTML = [[changes.counts.added, "добавлено"], [changes.counts.modified, "изменено"], [changes.counts.removed, "исчезло"]].map(([count, label]) => `<div class="change-count"><b>${count}</b><span>${label}</span></div>`).join("");
+  $("#changeStatus").textContent = total ? (state.language === "en" ? countLabel(total, "change", "changes") : `${total} ${plural(total, ["изменение", "изменения", "изменений"])}`) : (state.language === "en" ? "No changes" : "Без изменений");
+  $("#changeCounts").innerHTML = (state.language === "en" ? [[changes.counts.added, "added"], [changes.counts.modified, "modified"], [changes.counts.removed, "removed"]] : [[changes.counts.added, "добавлено"], [changes.counts.modified, "изменено"], [changes.counts.removed, "исчезло"]]).map(([count, label]) => `<div class="change-count"><b>${count}</b><span>${label}</span></div>`).join("");
   const chips = [
     ...changes.added.slice(0, 4).map((file) => [file.relativePath, "added", "+"]),
     ...changes.modified.slice(0, 4).map((file) => [file.relativePath, "", "±"]),
@@ -187,18 +325,18 @@ async function applyFilters() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error);
       if (requestId !== state.searchRequest) return;
-      state.filtered = state.favoriteOnly ? data.files.filter((file) => state.annotations[file.path]?.favorite) : data.files;
-      state.resultTotal = state.favoriteOnly ? state.filtered.length : data.total;
+      state.filtered = data.files.filter(matchesCollection);
+      state.resultTotal = state.collection === "all" && !state.folderFilter ? data.total : state.filtered.length;
     } catch (error) {
       if (requestId !== state.searchRequest) return;
-      showToast(error.message || "Поиск временно недоступен");
+      showToast(error.message || (state.language === "en" ? "Search is temporarily unavailable" : "Поиск временно недоступен"));
       state.filtered = [];
       state.resultTotal = 0;
     }
   } else {
-    state.filtered = state.files.filter((file) => (!type || file.type === type) && (!state.favoriteOnly || state.annotations[file.path]?.favorite));
+    state.filtered = state.files.filter((file) => (!type || file.type === type) && matchesCollection(file));
     state.filtered.sort((a, b) => {
-      if (sort === "name") return a.name.localeCompare(b.name, "ru");
+      if (sort === "name") return a.name.localeCompare(b.name, state.language === "en" ? "en" : "ru");
       if (sort === "size") return b.size - a.size;
       return new Date(b.modifiedAt) - new Date(a.modifiedAt);
     });
@@ -210,32 +348,32 @@ async function applyFilters() {
 function renderFiles() {
   const files = state.filtered.slice(0, 500);
   const resultTotal = state.resultTotal;
-  elements.resultCount.textContent = `${new Intl.NumberFormat("ru-RU").format(resultTotal)} ${plural(resultTotal, ["файл", "файла", "файлов"])}`;
+  elements.resultCount.textContent = state.language === "en" ? `${new Intl.NumberFormat(locale()).format(resultTotal)} ${resultTotal === 1 ? "file" : "files"}` : `${new Intl.NumberFormat(locale()).format(resultTotal)} ${plural(resultTotal, ["файл", "файла", "файлов"])}`;
   elements.emptyState.hidden = resultTotal !== 0;
   elements.fileList.hidden = resultTotal === 0;
   elements.fileList.innerHTML = files.map((file) => `
     <button class="file-row" type="button" data-file-id="${file.id}" title="${escapeHtml(file.path)}">
       <div class="file-icon">${escapeHtml((file.extension || "—").slice(0, 4).toUpperCase())}</div>
       <div class="file-main">
-        <div class="file-name">${escapeHtml(file.name)}${state.annotations[file.path]?.favorite ? `<span class="favorite-mark" title="В избранном">★</span>` : ""}</div>
-        <div class="file-preview">${state.annotations[file.path]?.tags?.length ? `<span class="inline-tags">${escapeHtml(state.annotations[file.path].tags.map((tag) => `#${tag}`).join(" "))}</span>` : ""}${escapeHtml(file.preview || file.type)}</div>
+        <div class="file-name">${escapeHtml(file.name)}${state.annotations[file.path]?.favorite ? `<span class="favorite-mark" title="${state.language === "en" ? "Favorite" : "В избранном"}">★</span>` : ""}</div>
+        <div class="file-preview">${state.annotations[file.path]?.tags?.length ? `<span class="inline-tags">${escapeHtml(state.annotations[file.path].tags.map((tag) => `#${tag}`).join(" "))}</span>` : ""}${escapeHtml(file.preview || displayType(file.type))}</div>
       </div>
       <div class="file-folder">${escapeHtml(file.folder)}</div>
       <div class="file-size">${formatBytes(file.size)}</div>
       <div class="file-date">${formatDate(file.modifiedAt)}</div>
     </button>`).join("");
-  if (resultTotal > 500) elements.scanNote.textContent = `Показаны первые 500 из ${resultTotal}`;
+  if (resultTotal > 500) elements.scanNote.textContent = state.language === "en" ? `Showing the first 500 of ${resultTotal}` : `Показаны первые 500 из ${resultTotal}`;
 }
 
 function openFileDialog(fileId) {
   const file = state.files.find((item) => item.id === fileId);
   if (!file) return;
   state.selectedFile = file;
-  $("#fileDialogType").textContent = file.type;
+  $("#fileDialogType").textContent = displayType(file.type);
   $("#fileDialogName").textContent = file.name;
   $("#fileDialogPath").textContent = file.path;
-  $("#fileDialogMeta").innerHTML = `<div><dt>Размер</dt><dd>${formatBytes(file.size)}</dd></div><div><dt>Изменён</dt><dd>${formatDate(file.modifiedAt)}</dd></div><div><dt>Папка</dt><dd>${escapeHtml(file.folder)}</dd></div>`;
-  $("#fileDialogPreview").textContent = file.preview || "Для этого типа файла текстовое превью пока недоступно.";
+  $("#fileDialogMeta").innerHTML = `<div><dt>${state.language === "en" ? "Size" : "Размер"}</dt><dd>${formatBytes(file.size)}</dd></div><div><dt>${state.language === "en" ? "Modified" : "Изменён"}</dt><dd>${formatDate(file.modifiedAt)}</dd></div><div><dt>${state.language === "en" ? "Folder" : "Папка"}</dt><dd>${escapeHtml(file.folder)}</dd></div>`;
+  $("#fileDialogPreview").textContent = file.preview || (state.language === "en" ? "A text preview is not available for this file type yet." : "Для этого типа файла текстовое превью пока недоступно.");
   const annotation = state.annotations[file.path] || { favorite: false, tags: [], note: "" };
   $("#fileFavorite").checked = annotation.favorite;
   $("#fileTags").value = annotation.tags.join(", ");
@@ -264,7 +402,7 @@ function exportReport() {
   link.download = `shelf-report-${new Date().toISOString().slice(0, 10)}.json`;
   link.click();
   URL.revokeObjectURL(url);
-  showToast("Отчёт сохранён");
+  showToast(state.language === "en" ? "Report saved" : "Отчёт сохранён");
 }
 
 function plural(number, words) {
@@ -292,10 +430,23 @@ elements.search.addEventListener("input", () => {
 });
 elements.typeFilter.addEventListener("change", applyFilters);
 elements.sortOrder.addEventListener("change", applyFilters);
-$("#favoriteFilter").addEventListener("click", () => {
-  state.favoriteOnly = !state.favoriteOnly;
-  $("#favoriteFilter").setAttribute("aria-pressed", String(state.favoriteOnly));
+$("#smartCollections").addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-collection]");
+  if (!button) return;
+  state.collection = button.dataset.collection;
+  state.folderFilter = "";
+  document.querySelectorAll("#smartCollections button").forEach((item) => item.classList.toggle("active", item === button));
   applyFilters();
+});
+$("#viewDensity").addEventListener("click", () => {
+  state.compact = !state.compact;
+  localStorage.setItem("shelf.compact", String(state.compact));
+  $("#viewDensity").setAttribute("aria-pressed", String(state.compact));
+  elements.fileList.classList.toggle("compact", state.compact);
+});
+$(".language-switch").addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-language]");
+  if (button) setLanguage(button.dataset.language);
 });
 elements.fileList.addEventListener("click", (event) => {
   const button = event.target.closest("button[data-file-id]");
@@ -305,12 +456,40 @@ $("#largeFileList").addEventListener("click", (event) => {
   const button = event.target.closest("button[data-file-id]");
   if (button) openFileDialog(button.dataset.fileId);
 });
+$("#activityList").addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-file-id]");
+  if (button) openFileDialog(button.dataset.fileId);
+});
+$("#archiveShelf").addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-type]");
+  if (!button) return;
+  elements.typeFilter.value = button.dataset.type;
+  selectView("files");
+  applyFilters();
+});
+$("#folderLedger").addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-folder]");
+  if (!button) return;
+  state.folderFilter = button.dataset.folder;
+  state.collection = "all";
+  document.querySelectorAll("#smartCollections button").forEach((item) => item.classList.toggle("active", item.dataset.collection === "all"));
+  selectView("files");
+  applyFilters();
+});
+function selectView(view) {
+  document.querySelectorAll(".view-switch button").forEach((item) => {
+    const active = item.dataset.view === view;
+    item.classList.toggle("active", active);
+    item.setAttribute("aria-selected", String(active));
+  });
+  elements.overviewView.hidden = view !== "overview";
+  elements.filesView.hidden = view !== "files";
+  elements.insightsView.hidden = view !== "insights";
+}
 $(".view-switch").addEventListener("click", (event) => {
   const button = event.target.closest("button[data-view]");
   if (!button) return;
-  document.querySelectorAll(".view-switch button").forEach((item) => { item.classList.toggle("active", item === button); item.setAttribute("aria-selected", item === button ? "true" : "false"); });
-  elements.filesView.hidden = button.dataset.view !== "files";
-  elements.insightsView.hidden = button.dataset.view !== "insights";
+  selectView(button.dataset.view);
 });
 $("#newScan").addEventListener("click", () => {
   elements.workspace.hidden = true;
@@ -327,12 +506,12 @@ $("#revealFile").addEventListener("click", async () => {
   const response = await fetch("/api/reveal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ path: state.selectedFile.path }) });
   const data = await response.json();
   if (!response.ok) return showToast(data.error);
-  showToast("Файл показан в файловом менеджере");
+  showToast(state.language === "en" ? "File revealed in file manager" : "Файл показан в файловом менеджере");
 });
 $("#copyPath").addEventListener("click", async () => {
   if (!state.selectedFile) return;
   await navigator.clipboard.writeText(state.selectedFile.path);
-  showToast("Путь скопирован");
+  showToast(state.language === "en" ? "Path copied" : "Путь скопирован");
 });
 $("#saveAnnotation").addEventListener("click", async () => {
   if (!state.selectedFile) return;
@@ -346,13 +525,14 @@ $("#saveAnnotation").addEventListener("click", async () => {
   const data = await response.json();
   if (!response.ok) return showToast(data.error);
   state.annotations[state.selectedFile.path] = data;
+  renderCollectionCounts(state.files);
   renderFiles();
-  showToast("Пометки сохранены");
+  showToast(state.language === "en" ? "Notes saved" : "Пометки сохранены");
 });
 $("#exportReport").addEventListener("click", exportReport);
 $("#cancelScan").addEventListener("click", async () => {
   if (!state.activeScanId) return;
-  $("#loadingDetail").textContent = "Останавливаем после текущего файла…";
+  $("#loadingDetail").textContent = state.language === "en" ? "Stopping after the current file…" : "Останавливаем после текущего файла…";
   await fetch("/api/scan-cancel", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: state.activeScanId }) });
 });
 elements.helpDialog.addEventListener("click", (event) => { if (event.target === elements.helpDialog) elements.helpDialog.close(); });
@@ -361,6 +541,11 @@ document.addEventListener("keydown", (event) => {
     event.preventDefault();
     elements.search.focus();
   }
+  if ((event.metaKey || event.ctrlKey) && !elements.workspace.hidden && ["1", "2", "3"].includes(event.key)) {
+    event.preventDefault();
+    selectView({ "1": "overview", "2": "files", "3": "insights" }[event.key]);
+  }
 });
 
-loadDefaults().catch(() => showToast("Не удалось загрузить быстрые папки"));
+applyStaticTranslations();
+loadDefaults().catch(() => showToast(state.language === "en" ? "Could not load quick folders" : "Не удалось загрузить быстрые папки"));

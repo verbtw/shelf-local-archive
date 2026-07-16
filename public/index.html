@@ -15,78 +15,106 @@
           <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
           <span>Shelf</span>
         </a>
-        <div class="privacy-note"><span></span> Только на этом устройстве</div>
-        <button class="help-button" id="helpButton" type="button">Как это работает?</button>
+        <div class="privacy-note"><span></span><i data-i18n="localOnly">Только на этом устройстве</i></div>
+        <div class="topbar-actions">
+          <div class="language-switch" role="group" aria-label="Language">
+            <button class="active" type="button" data-language="ru" aria-pressed="true">RU</button>
+            <button type="button" data-language="en" aria-pressed="false">EN</button>
+          </div>
+          <button class="help-button" id="helpButton" type="button" data-i18n="howItWorks">Как это работает?</button>
+        </div>
       </header>
 
       <main>
         <section class="intro" id="intro">
-          <p class="eyebrow">Личный файловый каталог</p>
-          <h1>Найдите то, что<br />когда-то сохранили.</h1>
-          <p class="lede">Shelf читает выбранную папку, собирает аккуратный каталог и помогает быстро добраться до нужного файла. Ничего не загружается в интернет.</p>
+          <p class="eyebrow" data-i18n="personalCatalog">Личный файловый каталог</p>
+          <h1 data-i18n-html="heroTitle">Найдите то, что<br />когда-то сохранили.</h1>
+          <p class="lede" data-i18n="heroText">Shelf читает выбранную папку, собирает аккуратный каталог и помогает быстро добраться до нужного файла. Ничего не загружается в интернет.</p>
 
           <form class="scan-form" id="scanForm">
-            <label for="directory">Папка для разбора</label>
+            <label for="directory" data-i18n="folderToScan">Папка для разбора</label>
             <div class="path-control">
               <input id="directory" name="directory" autocomplete="off" placeholder="~/Downloads" spellcheck="false" />
-              <button class="browse-button" id="browseDirectory" type="button" hidden>Выбрать…</button>
-              <button type="submit">Разобрать папку <span aria-hidden="true">→</span></button>
+              <button class="browse-button" id="browseDirectory" type="button" hidden data-i18n="choose">Выбрать…</button>
+              <button type="submit"><i data-i18n="scanFolder">Разобрать папку</i> <span aria-hidden="true">→</span></button>
             </div>
             <div class="suggestions" id="suggestions" aria-label="Быстрый выбор папки"></div>
             <details class="scan-settings">
-              <summary>Исключения сканирования</summary>
-              <label for="ignoredPatterns">Не индексировать</label>
+              <summary data-i18n="scanExclusions">Исключения сканирования</summary>
+              <label for="ignoredPatterns" data-i18n="doNotIndex">Не индексировать</label>
               <input id="ignoredPatterns" autocomplete="off" placeholder="dist, build, *.tmp" />
-              <p>Точные имена папок и файлов или маски расширений через запятую. Скрытые элементы и node_modules исключаются всегда.</p>
+              <p data-i18n="exclusionsHelp">Точные имена папок и файлов или маски расширений через запятую. Скрытые элементы и node_modules исключаются всегда.</p>
             </details>
           </form>
 
           <div class="recent-catalogs" id="recentCatalogs" hidden>
-            <p>Недавние каталоги</p>
+            <p data-i18n="recentCatalogs">Недавние каталоги</p>
             <div id="recentList"></div>
           </div>
 
           <div class="trust-row">
-            <span>Без регистрации</span><span>Без облака</span><span>Без изменений файлов</span>
+            <span data-i18n="noAccount">Без регистрации</span><span data-i18n="noCloud">Без облака</span><span data-i18n="noChanges">Без изменений файлов</span>
           </div>
         </section>
 
         <section class="workspace" id="workspace" hidden>
           <div class="workspace-heading">
             <div>
-              <p class="eyebrow">Каталог</p>
+              <p class="eyebrow" data-i18n="catalog">Каталог</p>
               <h2 id="folderTitle">Downloads</h2>
               <p class="folder-path" id="folderPath"></p>
             </div>
             <div class="workspace-actions">
-              <button class="refresh-button" id="refreshScan" type="button">Обновить индекс</button>
-              <button class="secondary-button" id="newScan" type="button">Другая папка</button>
+              <button class="refresh-button" id="refreshScan" type="button" data-i18n="refreshIndex">Обновить индекс</button>
+              <button class="secondary-button" id="newScan" type="button" data-i18n="anotherFolder">Другая папка</button>
             </div>
           </div>
 
           <div class="stats" id="stats"></div>
 
           <div class="view-switch" role="tablist" aria-label="Режим просмотра">
-            <button class="active" type="button" role="tab" aria-selected="true" data-view="files">Файлы</button>
-            <button type="button" role="tab" aria-selected="false" data-view="insights">Разбор <span id="insightBadge"></span></button>
+            <button class="active" type="button" role="tab" aria-selected="true" data-view="overview" data-i18n="overview">Обзор</button>
+            <button type="button" role="tab" aria-selected="false" data-view="files" data-i18n="files">Файлы</button>
+            <button type="button" role="tab" aria-selected="false" data-view="insights"><i data-i18n="insights">Разбор</i> <span id="insightBadge"></span></button>
           </div>
 
-          <div id="filesView">
+          <div class="overview-view" id="overviewView">
+            <div class="archive-shelf" id="archiveShelf" aria-label="Распределение места по типам файлов"></div>
+            <div class="overview-grid">
+              <section class="overview-section">
+                <div class="section-title"><h3 data-i18n="fileLocations">Где лежат файлы</h3><span data-i18n="bySize">По объёму</span></div>
+                <div class="folder-ledger" id="folderLedger"></div>
+              </section>
+              <section class="overview-section">
+                <div class="section-title"><h3 data-i18n="recentChanges">Последние изменения</h3><span data-i18n="sevenDays">7 дней</span></div>
+                <div class="activity-list" id="activityList"></div>
+              </section>
+            </div>
+          </div>
+
+          <div id="filesView" hidden>
+          <div class="smart-collections" id="smartCollections" aria-label="Умные коллекции">
+            <button class="active" type="button" data-collection="all"><i data-i18n="allFiles">Все файлы</i> <span id="allCollectionCount"></span></button>
+            <button type="button" data-collection="recent"><i data-i18n="recent">Недавние</i> <span id="recentCollectionCount"></span></button>
+            <button type="button" data-collection="large"><i data-i18n="large">Крупные</i> <span id="largeCollectionCount"></span></button>
+            <button type="button" data-collection="unsearchable"><i data-i18n="withoutText">Без текста</i> <span id="unsearchableCollectionCount"></span></button>
+            <button type="button" data-collection="favorites"><i data-i18n="favorites">Избранное</i> <span id="favoriteCollectionCount"></span></button>
+          </div>
           <div class="catalog-toolbar">
             <label class="search-box">
               <span aria-hidden="true">⌕</span>
-              <input id="search" type="search" placeholder="Название, папка или содержимое…" />
+              <input id="search" type="search" placeholder="Название, папка или содержимое…" data-i18n-placeholder="searchPlaceholder" />
               <kbd>⌘ K</kbd>
             </label>
             <select id="typeFilter" aria-label="Фильтр по типу">
               <option value="">Все типы</option>
             </select>
             <select id="sortOrder" aria-label="Сортировка">
-              <option value="modified">Сначала новые</option>
-              <option value="name">По названию</option>
-              <option value="size">Сначала большие</option>
+              <option value="modified" data-i18n="newestFirst">Сначала новые</option>
+              <option value="name" data-i18n="byName">По названию</option>
+              <option value="size" data-i18n="largestFirst">Сначала большие</option>
             </select>
-            <button class="favorite-filter" id="favoriteFilter" type="button" aria-pressed="false">★ Избранное</button>
+            <button class="view-density" id="viewDensity" type="button" aria-pressed="false">≡ <i data-i18n="denser">Плотнее</i></button>
           </div>
 
           <div class="catalog-meta">
@@ -97,37 +125,37 @@
           <div class="file-list" id="fileList"></div>
           <div class="empty-state" id="emptyState" hidden>
             <span>⌕</span>
-            <h3>Ничего не найдено</h3>
-            <p>Попробуйте сократить запрос или выбрать другой тип файла.</p>
+            <h3 data-i18n="nothingFound">Ничего не найдено</h3>
+            <p data-i18n="nothingFoundHelp">Попробуйте сократить запрос или выбрать другой тип файла.</p>
           </div>
           </div>
 
           <div class="insights-view" id="insightsView" hidden>
             <div class="insight-hero">
               <div>
-                <p class="eyebrow">Можно освободить</p>
+                <p class="eyebrow" data-i18n="canReclaim">Можно освободить</p>
                 <strong id="reclaimableSize">0 Б</strong>
                 <p id="reclaimableText">Точных дубликатов не найдено.</p>
               </div>
-              <button class="export-button" id="exportReport" type="button">Скачать отчёт <span>↓</span></button>
+              <button class="export-button" id="exportReport" type="button"><i data-i18n="downloadReport">Скачать отчёт</i> <span>↓</span></button>
             </div>
             <section class="change-ledger" id="changeLedger">
-              <div class="section-title"><h3>С последнего сканирования</h3><span id="changeStatus"></span></div>
+              <div class="section-title"><h3 data-i18n="sinceLastScan">С последнего сканирования</h3><span id="changeStatus"></span></div>
               <div class="change-counts" id="changeCounts"></div>
               <div class="change-list" id="changeList"></div>
             </section>
             <div class="insight-grid">
               <section class="insight-section">
-                <div class="section-title"><h3>Точные дубликаты</h3><span id="duplicateSummary"></span></div>
+                <div class="section-title"><h3 data-i18n="exactDuplicates">Точные дубликаты</h3><span id="duplicateSummary"></span></div>
                 <div id="duplicateList"></div>
               </section>
               <section class="insight-section">
-                <div class="section-title"><h3>Самые большие файлы</h3><span>Топ-8</span></div>
+                <div class="section-title"><h3 data-i18n="largestFiles">Самые большие файлы</h3><span data-i18n="topEight">Топ-8</span></div>
                 <div id="largeFileList"></div>
               </section>
             </div>
             <section class="attention-section">
-              <div class="section-title"><h3>Требуют внимания</h3><span id="attentionSummary"></span></div>
+              <div class="section-title"><h3 data-i18n="needsAttention">Требуют внимания</h3><span id="attentionSummary"></span></div>
               <div class="attention-grid" id="attentionList"></div>
             </section>
           </div>
@@ -137,20 +165,20 @@
 
     <div class="loading" id="loading" hidden aria-live="polite">
       <div class="loader-stack"><i></i><i></i><i></i></div>
-      <p id="loadingTitle">Собираем каталог…</p>
-      <span id="loadingDetail">Большой папке может понадобиться немного времени</span>
-      <button class="cancel-scan" id="cancelScan" type="button">Остановить сканирование</button>
+      <p id="loadingTitle" data-i18n="buildingCatalog">Собираем каталог…</p>
+      <span id="loadingDetail" data-i18n="largeFolderTime">Большой папке может понадобиться немного времени</span>
+      <button class="cancel-scan" id="cancelScan" type="button" data-i18n="stopScan">Остановить сканирование</button>
     </div>
 
     <dialog id="helpDialog">
       <button class="dialog-close" id="closeHelp" aria-label="Закрыть">×</button>
-      <p class="eyebrow">Принцип работы</p>
-      <h2>Ваши файлы остаются вашими.</h2>
-      <p>Shelf запускается локально и читает только ту папку, которую вы указали. Первая версия не перемещает, не переименовывает и не удаляет файлы.</p>
+      <p class="eyebrow" data-i18n="howItWorksEyebrow">Принцип работы</p>
+      <h2 data-i18n="filesStayYours">Ваши файлы остаются вашими.</h2>
+      <p data-i18n="privacyExplanation">Shelf запускается локально и читает только ту папку, которую вы указали. Первая версия не перемещает, не переименовывает и не удаляет файлы.</p>
       <ol>
-        <li><b>Вы выбираете папку.</b><span>Можно указать Downloads, Documents или любой полный путь.</span></li>
-        <li><b>Shelf строит каталог.</b><span>Сохраняются названия, размеры, даты и короткие превью текстовых файлов.</span></li>
-        <li><b>Вы находите нужное.</b><span>Поиск работает по названию, пути и доступному текстовому содержимому.</span></li>
+        <li><b data-i18n="chooseFolderStep">Вы выбираете папку.</b><span data-i18n="chooseFolderStepText">Можно указать Downloads, Documents или любой полный путь.</span></li>
+        <li><b data-i18n="buildCatalogStep">Shelf строит каталог.</b><span data-i18n="buildCatalogStepText">Сохраняются названия, размеры, даты и короткие превью текстовых файлов.</span></li>
+        <li><b data-i18n="findFileStep">Вы находите нужное.</b><span data-i18n="findFileStepText">Поиск работает по названию, пути и доступному текстовому содержимому.</span></li>
       </ol>
     </dialog>
 
@@ -164,16 +192,16 @@
       <dl id="fileDialogMeta"></dl>
       <p class="file-dialog-preview" id="fileDialogPreview"></p>
       <div class="annotation-form">
-        <label class="favorite-control"><input id="fileFavorite" type="checkbox" /><span>Добавить в избранное</span></label>
-        <label for="fileTags">Теги</label>
-        <input id="fileTags" placeholder="работа, чеки, проект" />
-        <label for="fileNote">Заметка</label>
-        <textarea id="fileNote" rows="3" placeholder="Почему этот файл важен или что с ним сделать"></textarea>
-        <button id="saveAnnotation" type="button">Сохранить пометки</button>
+        <label class="favorite-control"><input id="fileFavorite" type="checkbox" /><span data-i18n="addFavorite">Добавить в избранное</span></label>
+        <label for="fileTags" data-i18n="tags">Теги</label>
+        <input id="fileTags" placeholder="работа, чеки, проект" data-i18n-placeholder="tagsPlaceholder" />
+        <label for="fileNote" data-i18n="note">Заметка</label>
+        <textarea id="fileNote" rows="3" placeholder="Почему этот файл важен или что с ним сделать" data-i18n-placeholder="notePlaceholder"></textarea>
+        <button id="saveAnnotation" type="button" data-i18n="saveNotes">Сохранить пометки</button>
       </div>
       <div class="file-dialog-actions">
-        <button class="copy-button" id="copyPath" type="button">Скопировать путь</button>
-        <button class="reveal-button" id="revealFile" type="button">Показать в Finder <span>↗</span></button>
+        <button class="copy-button" id="copyPath" type="button" data-i18n="copyPath">Скопировать путь</button>
+        <button class="reveal-button" id="revealFile" type="button"><i data-i18n="revealFile">Показать в Finder</i> <span>↗</span></button>
       </div>
     </dialog>
     <script src="/app.js"></script>
