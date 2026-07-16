@@ -12,11 +12,14 @@ jobs:
       matrix:
         include:
           - os: macos-14
-            command: npm run desktop:mac
-            artifact: shelf-macos
+            command: npm run desktop:mac -- --arm64
+            artifact: shelf-macos-arm64
+          - os: macos-13
+            command: npm run desktop:mac -- --x64
+            artifact: shelf-macos-x64
           - os: windows-2022
             command: npm run desktop:win
-            artifact: shelf-windows
+            artifact: shelf-windows-x64
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -26,9 +29,14 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - run: node --check desktop/main.js && node --check desktop/preload.js
+        if: runner.os != 'Windows'
+      - run: node --check desktop/main.js; node --check desktop/preload.js
+        if: runner.os == 'Windows'
       - run: ${{ matrix.command }}
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      - run: npm run release:checksums
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}

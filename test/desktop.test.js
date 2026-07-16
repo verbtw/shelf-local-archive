@@ -1,0 +1,34 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+
+test("desktop entrypoints and packaged files exist", () => {
+  const root = path.resolve(__dirname, "..");
+  for (const relative of ["desktop/main.js", "desktop/preload.js", "public/index.html", "public/app.js", "server.js", "build/icon.png"]) {
+    assert.equal(fs.existsSync(path.join(root, relative)), true, `${relative} must exist`);
+  }
+});
+
+test("Electron security defaults stay enabled", () => {
+  const main = fs.readFileSync(path.resolve(__dirname, "../desktop/main.js"), "utf8");
+  assert.match(main, /contextIsolation:\s*true/);
+  assert.match(main, /nodeIntegration:\s*false/);
+  assert.match(main, /sandbox:\s*true/);
+  assert.match(main, /setWindowOpenHandler\(\(\) => \(\{ action: "deny" \}\)\)/);
+});
+
+test("builder config produces native platform artifacts", () => {
+  const pkg = require("../package.json");
+  assert.equal(pkg.main, "desktop/main.js");
+  assert.equal(pkg.build.appId, "app.shelf.archive");
+  assert.deepEqual(pkg.build.mac.target, ["dmg", "zip"]);
+  assert.deepEqual(pkg.build.win.target.map((item) => item.target), ["nsis", "portable"]);
+  assert.deepEqual(pkg.build.win.target[0].arch, ["x64"]);
+});
+
+test("release checksum script is present", () => {
+  const pkg = require("../package.json");
+  assert.equal(pkg.scripts["release:checksums"], "node scripts/checksums.js");
+  assert.equal(fs.existsSync(path.resolve(__dirname, "../scripts/checksums.js")), true);
+});

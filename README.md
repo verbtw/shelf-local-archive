@@ -29,8 +29,9 @@ npm run desktop:mac
 
 Установщик Windows собирается на Windows-компьютере командой `npm run desktop:win`. Workflow `.github/workflows/desktop-build.yml` автоматически создаёт обе платформенные сборки при ручном запуске или публикации тега `v*`:
 
-- macOS: `.dmg` и `.zip`;
-- Windows: устанавливаемый NSIS `.exe` и portable `.exe`.
+- macOS Apple Silicon: `.dmg` и `.zip`;
+- macOS Intel: `.dmg` и `.zip`;
+- Windows x64: устанавливаемый NSIS `.exe` и portable `.exe`.
 
 Неподписанные локальные сборки предназначены для разработки. Для публичного распространения потребуются Apple Developer ID с notarization и Windows code-signing certificate.
 
