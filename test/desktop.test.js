@@ -25,6 +25,8 @@ test("builder config produces native platform artifacts", () => {
   assert.deepEqual(pkg.build.mac.target, ["dmg", "zip"]);
   assert.deepEqual(pkg.build.win.target.map((item) => item.target), ["nsis", "portable"]);
   assert.deepEqual(pkg.build.win.target[0].arch, ["x64"]);
+  assert.match(pkg.build.win.artifactName, /setup/);
+  assert.match(pkg.build.portable.artifactName, /portable/);
 });
 
 test("release checksum script is present", () => {

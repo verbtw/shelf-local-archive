@@ -51,7 +51,10 @@
         { "target": "nsis", "arch": ["x64"] },
         { "target": "portable", "arch": ["x64"] }
       ],
-      "artifactName": "Shelf-${version}-windows-${arch}.${ext}"
+      "artifactName": "Shelf-${version}-windows-${arch}-setup.${ext}"
+    },
+    "portable": {
+      "artifactName": "Shelf-${version}-windows-${arch}-portable.${ext}"
     },
     "nsis": {
       "oneClick": false,
