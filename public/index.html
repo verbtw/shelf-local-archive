@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Shelf — локальный каталог и поиск по вашим файлам" />
+    <title>Shelf — локальный архив</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Shelf, главная">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>Shelf</span>
+        </a>
+        <div class="privacy-note"><span></span> Только на этом устройстве</div>
+        <button class="help-button" id="helpButton" type="button">Как это работает?</button>
+      </header>
+
+      <main>
+        <section class="intro" id="intro">
+          <p class="eyebrow">Личный файловый каталог</p>
+          <h1>Найдите то, что<br />когда-то сохранили.</h1>
+          <p class="lede">Shelf читает выбранную папку, собирает аккуратный каталог и помогает быстро добраться до нужного файла. Ничего не загружается в интернет.</p>
+
+          <form class="scan-form" id="scanForm">
+            <label for="directory">Папка для разбора</label>
+            <div class="path-control">
+              <input id="directory" name="directory" autocomplete="off" placeholder="~/Downloads" spellcheck="false" />
+              <button type="submit">Разобрать папку <span aria-hidden="true">→</span></button>
+            </div>
+            <div class="suggestions" id="suggestions" aria-label="Быстрый выбор папки"></div>
+            <details class="scan-settings">
+              <summary>Исключения сканирования</summary>
+              <label for="ignoredPatterns">Не индексировать</label>
+              <input id="ignoredPatterns" autocomplete="off" placeholder="dist, build, *.tmp" />
+              <p>Точные имена папок и файлов или маски расширений через запятую. Скрытые элементы и node_modules исключаются всегда.</p>
+            </details>
+          </form>
+
+          <div class="recent-catalogs" id="recentCatalogs" hidden>
+            <p>Недавние каталоги</p>
+            <div id="recentList"></div>
+          </div>
+
+          <div class="trust-row">
+            <span>Без регистрации</span><span>Без облака</span><span>Без изменений файлов</span>
+          </div>
+        </section>
+
+        <section class="workspace" id="workspace" hidden>
+          <div class="workspace-heading">
+            <div>
+              <p class="eyebrow">Каталог</p>
+              <h2 id="folderTitle">Downloads</h2>
+              <p class="folder-path" id="folderPath"></p>
+            </div>
+            <div class="workspace-actions">
+              <button class="refresh-button" id="refreshScan" type="button">Обновить индекс</button>
+              <button class="secondary-button" id="newScan" type="button">Другая папка</button>
+            </div>
+          </div>
+
+          <div class="stats" id="stats"></div>
+
+          <div class="view-switch" role="tablist" aria-label="Режим просмотра">
+            <button class="active" type="button" role="tab" aria-selected="true" data-view="files">Файлы</button>
+            <button type="button" role="tab" aria-selected="false" data-view="insights">Разбор <span id="insightBadge"></span></button>
+          </div>
+
+          <div id="filesView">
+          <div class="catalog-toolbar">
+            <label class="search-box">
+              <span aria-hidden="true">⌕</span>
+              <input id="search" type="search" placeholder="Название, папка или содержимое…" />
+              <kbd>⌘ K</kbd>
+            </label>
+            <select id="typeFilter" aria-label="Фильтр по типу">
+              <option value="">Все типы</option>
+            </select>
+            <select id="sortOrder" aria-label="Сортировка">
+              <option value="modified">Сначала новые</option>
+              <option value="name">По названию</option>
+              <option value="size">Сначала большие</option>
+            </select>
+            <button class="favorite-filter" id="favoriteFilter" type="button" aria-pressed="false">★ Избранное</button>
+          </div>
+
+          <div class="catalog-meta">
+            <p id="resultCount"></p>
+            <p id="scanNote"></p>
+          </div>
+
+          <div class="file-list" id="fileList"></div>
+          <div class="empty-state" id="emptyState" hidden>
+            <span>⌕</span>
+            <h3>Ничего не найдено</h3>
+            <p>Попробуйте сократить запрос или выбрать другой тип файла.</p>
+          </div>
+          </div>
+
+          <div class="insights-view" id="insightsView" hidden>
+            <div class="insight-hero">
+              <div>
+                <p class="eyebrow">Можно освободить</p>
+                <strong id="reclaimableSize">0 Б</strong>
+                <p id="reclaimableText">Точных дубликатов не найдено.</p>
+              </div>
+              <button class="export-button" id="exportReport" type="button">Скачать отчёт <span>↓</span></button>
+            </div>
+            <section class="change-ledger" id="changeLedger">
+              <div class="section-title"><h3>С последнего сканирования</h3><span id="changeStatus"></span></div>
+              <div class="change-counts" id="changeCounts"></div>
+              <div class="change-list" id="changeList"></div>
+            </section>
+            <div class="insight-grid">
+              <section class="insight-section">
+                <div class="section-title"><h3>Точные дубликаты</h3><span id="duplicateSummary"></span></div>
+                <div id="duplicateList"></div>
+              </section>
+              <section class="insight-section">
+                <div class="section-title"><h3>Самые большие файлы</h3><span>Топ-8</span></div>
+                <div id="largeFileList"></div>
+              </section>
+            </div>
+            <section class="attention-section">
+              <div class="section-title"><h3>Требуют внимания</h3><span id="attentionSummary"></span></div>
+              <div class="attention-grid" id="attentionList"></div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="loading" id="loading" hidden aria-live="polite">
+      <div class="loader-stack"><i></i><i></i><i></i></div>
+      <p id="loadingTitle">Собираем каталог…</p>
+      <span id="loadingDetail">Большой папке может понадобиться немного времени</span>
+      <button class="cancel-scan" id="cancelScan" type="button">Остановить сканирование</button>
+    </div>
+
+    <dialog id="helpDialog">
+      <button class="dialog-close" id="closeHelp" aria-label="Закрыть">×</button>
+      <p class="eyebrow">Принцип работы</p>
+      <h2>Ваши файлы остаются вашими.</h2>
+      <p>Shelf запускается локально и читает только ту папку, которую вы указали. Первая версия не перемещает, не переименовывает и не удаляет файлы.</p>
+      <ol>
+        <li><b>Вы выбираете папку.</b><span>Можно указать Downloads, Documents или любой полный путь.</span></li>
+        <li><b>Shelf строит каталог.</b><span>Сохраняются названия, размеры, даты и короткие превью текстовых файлов.</span></li>
+        <li><b>Вы находите нужное.</b><span>Поиск работает по названию, пути и доступному текстовому содержимому.</span></li>
+      </ol>
+    </dialog>
+
+    <div class="toast" id="toast" role="status"></div>
+
+    <dialog class="file-dialog" id="fileDialog">
+      <button class="dialog-close" id="closeFile" aria-label="Закрыть">×</button>
+      <p class="eyebrow" id="fileDialogType">Файл</p>
+      <h2 id="fileDialogName"></h2>
+      <p class="file-dialog-path" id="fileDialogPath"></p>
+      <dl id="fileDialogMeta"></dl>
+      <p class="file-dialog-preview" id="fileDialogPreview"></p>
+      <div class="annotation-form">
+        <label class="favorite-control"><input id="fileFavorite" type="checkbox" /><span>Добавить в избранное</span></label>
+        <label for="fileTags">Теги</label>
+        <input id="fileTags" placeholder="работа, чеки, проект" />
+        <label for="fileNote">Заметка</label>
+        <textarea id="fileNote" rows="3" placeholder="Почему этот файл важен или что с ним сделать"></textarea>
+        <button id="saveAnnotation" type="button">Сохранить пометки</button>
+      </div>
+      <div class="file-dialog-actions">
+        <button class="copy-button" id="copyPath" type="button">Скопировать путь</button>
+        <button class="reveal-button" id="revealFile" type="button">Показать в Finder <span>↗</span></button>
+      </div>
+    </dialog>
+    <script src="/app.js"></script>
+  </body>
+</html>
