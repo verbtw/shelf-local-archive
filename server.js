@@ -13,7 +13,7 @@ const PUBLIC_DIR = path.join(__dirname, "public");
 const MAX_FILES = 10_000;
 const MAX_DEPTH = 12;
 const MAX_HASH_SIZE = 250 * 1024 * 1024;
-const DATA_DIR = path.join(__dirname, ".data");
+const DATA_DIR = process.env.SHELF_DATA_DIR || path.join(__dirname, ".data");
 
 fsSync.mkdirSync(DATA_DIR, { recursive: true });
 const db = new DatabaseSync(path.join(DATA_DIR, "shelf.db"));
@@ -635,15 +635,29 @@ const server = http.createServer(async (req, res) => {
   sendJson(res, 405, { error: "Метод не поддерживается" });
 });
 
+function startServer(port = PORT) {
+  return new Promise((resolve, reject) => {
+    const onError = (error) => reject(error);
+    server.once("error", onError);
+    server.listen(port, "127.0.0.1", () => {
+      server.off("error", onError);
+      const address = server.address();
+      resolve({ server, url: `http://127.0.0.1:${address.port}` });
+    });
+  });
+}
+
 if (require.main === module) {
-  server.listen(PORT, "127.0.0.1", () => {
-    const url = `http://127.0.0.1:${PORT}`;
+  startServer().then(({ url }) => {
     console.log(`Shelf запущен: ${url}`);
     if (process.argv.includes("--open")) {
       const command = process.platform === "darwin" ? ["open", [url]] : process.platform === "win32" ? ["cmd", ["/c", "start", "", url]] : ["xdg-open", [url]];
       execFile(command[0], command[1], () => {});
     }
+  }).catch((error) => {
+    console.error(`Shelf не запущен: ${error.message}`);
+    process.exitCode = 1;
   });
 }
 
-module.exports = { expandHome, fileType, matchesIgnorePattern, buildFtsQuery, scanDirectory, findDuplicates, buildSuggestions, buildChangeSet, normalizeAnnotation, annotationSearchText, summary, server };
+module.exports = { expandHome, fileType, matchesIgnorePattern, buildFtsQuery, scanDirectory, findDuplicates, buildSuggestions, buildChangeSet, normalizeAnnotation, annotationSearchText, summary, server, startServer };

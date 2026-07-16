@@ -62,6 +62,10 @@ h1 { margin: 0; font: 500 clamp(58px, 8.4vw, 112px)/.86 var(--display); letter-s
 .path-control input::placeholder { color: #9ca59f; }
 .path-control button { border: 0; margin: 5px; padding: 0 23px; background: var(--ink); color: white; font-weight: 600; display: flex; gap: 24px; align-items: center; }
 .path-control button:hover { background: #28332f; }
+.path-control .browse-button { background: transparent; color: var(--ink); border-left: 1px solid var(--line); margin: 0; font-size: 12px; }
+.path-control .browse-button:hover { background: var(--paper); }
+body.desktop-app .topbar { padding-top: 10px; }
+body.desktop-app .privacy-note { transform: translateY(5px); }
 .suggestions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
 .suggestions button { background: transparent; border: 1px solid var(--line); padding: 7px 12px; color: var(--muted); font: 12px var(--mono); border-radius: 100px; }
 .suggestions button:hover { color: var(--ink); border-color: #939c96; }

@@ -12,6 +12,28 @@ Shelf запустит локальный сервер и откроет http://
 
 Shelf не загружает данные в интернет и в текущей версии не изменяет файлы. Node.js 22.5 или новее — единственное требование.
 
+## Desktop-приложение
+
+Разработка:
+
+```bash
+npm install
+npm run desktop
+```
+
+Сборка для текущего Mac:
+
+```bash
+npm run desktop:mac
+```
+
+Установщик Windows собирается на Windows-компьютере командой `npm run desktop:win`. Workflow `.github/workflows/desktop-build.yml` автоматически создаёт обе платформенные сборки при ручном запуске или публикации тега `v*`:
+
+- macOS: `.dmg` и `.zip`;
+- Windows: устанавливаемый NSIS `.exe` и portable `.exe`.
+
+Неподписанные локальные сборки предназначены для разработки. Для публичного распространения потребуются Apple Developer ID с notarization и Windows code-signing certificate.
+
 ## Возможности
 
 - рекурсивное индексирование до 10 000 файлов;

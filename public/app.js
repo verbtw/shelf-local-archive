@@ -12,6 +12,21 @@ const elements = {
 
 const escapeHtml = (value = "") => value.replace(/[&<>'"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[char]);
 
+async function chooseNativeDirectory() {
+  if (!window.shelfDesktop) return;
+  const directory = await window.shelfDesktop.selectDirectory();
+  if (!directory) return;
+  elements.directory.value = directory;
+  scan(directory);
+}
+
+if (window.shelfDesktop) {
+  document.body.classList.add("desktop-app", `platform-${window.shelfDesktop.platform}`);
+  $("#browseDirectory").hidden = false;
+  $("#browseDirectory").addEventListener("click", chooseNativeDirectory);
+  window.shelfDesktop.onChooseDirectory(chooseNativeDirectory);
+}
+
 function formatBytes(bytes) {
   if (!bytes) return "0 Б";
   const units = ["Б", "КБ", "МБ", "ГБ", "ТБ"];
