@@ -68,6 +68,7 @@ npm run desktop:mac
 
 ## Документация
 
+- [Release notes](RELEASE_NOTES.md)
 - [Архитектура](docs/ARCHITECTURE.md)
 - [Локальный API](docs/API.md)
 - [Сценарий демонстрации для портфолио](docs/PORTFOLIO.md)

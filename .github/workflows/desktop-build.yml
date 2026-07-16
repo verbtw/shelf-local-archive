@@ -14,7 +14,7 @@ jobs:
           - os: macos-14
             command: npm run desktop:mac -- --arm64
             artifact: shelf-macos-arm64
-          - os: macos-13
+          - os: macos-15-intel
             command: npm run desktop:mac -- --x64
             artifact: shelf-macos-x64
           - os: windows-2022
