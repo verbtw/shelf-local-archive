@@ -9,8 +9,8 @@
   "scripts": {
     "app": "node server.js --open",
     "desktop": "electron .",
-    "desktop:mac": "electron-builder --mac dmg zip",
-    "desktop:win": "electron-builder --win nsis portable",
+    "desktop:mac": "electron-builder --mac dmg zip --publish never",
+    "desktop:win": "electron-builder --win nsis portable --publish never",
     "desktop:dir": "electron-builder --dir",
     "release:checksums": "node scripts/checksums.js",
     "dev": "node --watch server.js",
