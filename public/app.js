@@ -1,16 +1,20 @@
-const state = { files: [], root: "", filtered: [], resultTotal: 0, searchRequest: 0, annotations: {}, collection: "all", folderFilter: "", compact: false, language: localStorage.getItem("shelf.language") || "ru" };
+const state = { files: [], root: "", filtered: [], resultTotal: 0, searchRequest: 0, annotations: {}, collection: "all", folderFilter: "", compact: false, cleanupSelection: new Set(), language: localStorage.getItem("shelf.language") || "ru" };
 
 const messages = {
   ru: {
-    localOnly: "Только на этом устройстве", howItWorks: "Как это работает?", personalCatalog: "Личный файловый каталог", heroTitle: "Найдите то, что<br />когда-то сохранили.", heroText: "Shelf читает выбранную папку, собирает аккуратный каталог и помогает быстро добраться до нужного файла. Ничего не загружается в интернет.", folderToScan: "Папка для разбора", choose: "Выбрать…", scanFolder: "Разобрать папку", scanExclusions: "Исключения сканирования", doNotIndex: "Не индексировать", exclusionsHelp: "Точные имена папок и файлов или маски расширений через запятую. Скрытые элементы и node_modules исключаются всегда.", recentCatalogs: "Недавние каталоги", noAccount: "Без регистрации", noCloud: "Без облака", noChanges: "Без изменений файлов", catalog: "Каталог", refreshIndex: "Обновить индекс", anotherFolder: "Другая папка", overview: "Обзор", files: "Файлы", insights: "Разбор", fileLocations: "Где лежат файлы", bySize: "По объёму", recentChanges: "Последние изменения", sevenDays: "7 дней", allFiles: "Все файлы", recent: "Недавние", large: "Крупные", withoutText: "Без текста", favorites: "Избранное", searchPlaceholder: "Название, папка или содержимое…", newestFirst: "Сначала новые", byName: "По названию", largestFirst: "Сначала большие", denser: "Плотнее", nothingFound: "Ничего не найдено", nothingFoundHelp: "Попробуйте сократить запрос или выбрать другой тип файла.", canReclaim: "Можно освободить", downloadReport: "Скачать отчёт", sinceLastScan: "С последнего сканирования", exactDuplicates: "Точные дубликаты", largestFiles: "Самые большие файлы", topEight: "Топ-8", needsAttention: "Требуют внимания", buildingCatalog: "Собираем каталог…", largeFolderTime: "Большой папке может понадобиться немного времени", stopScan: "Остановить сканирование", howItWorksEyebrow: "Принцип работы", filesStayYours: "Ваши файлы остаются вашими.", privacyExplanation: "Shelf запускается локально и читает только ту папку, которую вы указали. Приложение не перемещает, не переименовывает и не удаляет файлы.", chooseFolderStep: "Вы выбираете папку.", chooseFolderStepText: "Можно указать Downloads, Documents или любой полный путь.", buildCatalogStep: "Shelf строит каталог.", buildCatalogStepText: "Сохраняются названия, размеры, даты и короткие превью текстовых файлов.", findFileStep: "Вы находите нужное.", findFileStepText: "Поиск работает по названию, пути и доступному текстовому содержимому.", addFavorite: "Добавить в избранное", tags: "Теги", tagsPlaceholder: "работа, чеки, проект", note: "Заметка", notePlaceholder: "Почему этот файл важен или что с ним сделать", saveNotes: "Сохранить пометки", copyPath: "Скопировать путь", revealFile: "Показать в Finder", allTypes: "Все типы", rootFolder: "Корень каталога"
+    localOnly: "Только на этом устройстве", howItWorks: "Как это работает?", personalCatalog: "Личный файловый каталог", heroTitle: "Найдите то, что<br />когда-то сохранили.", heroText: "Shelf читает выбранную папку, собирает аккуратный каталог и помогает быстро добраться до нужного файла. Ничего не загружается в интернет.", folderToScan: "Папка для разбора", choose: "Выбрать…", scanFolder: "Разобрать папку", scanExclusions: "Исключения сканирования", doNotIndex: "Не индексировать", exclusionsHelp: "Точные имена папок и файлов или маски расширений через запятую. Скрытые элементы и node_modules исключаются всегда.", recentCatalogs: "Недавние каталоги", noAccount: "Без регистрации", noCloud: "Без облака", noChanges: "Без изменений файлов", catalog: "Каталог", refreshIndex: "Обновить индекс", anotherFolder: "Другая папка", overview: "Обзор", files: "Файлы", insights: "Разбор", fileLocations: "Где лежат файлы", bySize: "По объёму", recentChanges: "Последние изменения", sevenDays: "7 дней", allFiles: "Все файлы", recent: "Недавние", large: "Крупные", withoutText: "Без текста", favorites: "Избранное", searchPlaceholder: "Название, папка или содержимое…", newestFirst: "Сначала новые", byName: "По названию", largestFirst: "Сначала большие", denser: "Плотнее", nothingFound: "Ничего не найдено", nothingFoundHelp: "Попробуйте сократить запрос или выбрать другой тип файла.", canReclaim: "Можно освободить", downloadReport: "Скачать отчёт", sinceLastScan: "С последнего сканирования", exactDuplicates: "Точные дубликаты", largestFiles: "Самые большие файлы", topEight: "Топ-8", needsAttention: "Требуют внимания", buildingCatalog: "Собираем каталог…", largeFolderTime: "Большой папке может понадобиться немного времени", stopScan: "Остановить сканирование", howItWorksEyebrow: "Принцип работы", filesStayYours: "Ваши файлы остаются вашими.", privacyExplanation: "Shelf запускается локально и читает только ту папку, которую вы указали. Файлы перемещаются только в системную корзину и только после вашего подтверждения.", chooseFolderStep: "Вы выбираете папку.", chooseFolderStepText: "Можно указать Downloads, Documents или любой полный путь.", buildCatalogStep: "Shelf строит каталог.", buildCatalogStepText: "Сохраняются названия, размеры, даты и короткие превью текстовых файлов.", findFileStep: "Вы находите нужное.", findFileStepText: "Поиск работает по названию, пути и доступному текстовому содержимому.", addFavorite: "Добавить в избранное", tags: "Теги", tagsPlaceholder: "работа, чеки, проект", note: "Заметка", notePlaceholder: "Почему этот файл важен или что с ним сделать", saveNotes: "Сохранить пометки", copyPath: "Скопировать путь", revealFile: "Показать в Finder", allTypes: "Все типы", rootFolder: "Корень каталога"
   },
   en: {
-    localOnly: "On this device only", howItWorks: "How does it work?", personalCatalog: "Personal file catalog", heroTitle: "Find what you<br />saved long ago.", heroText: "Shelf reads a folder you choose, builds a tidy catalog, and helps you get back to any file. Nothing is uploaded to the internet.", folderToScan: "Folder to catalog", choose: "Choose…", scanFolder: "Catalog folder", scanExclusions: "Scan exclusions", doNotIndex: "Do not index", exclusionsHelp: "Comma-separated exact folder or file names and extension patterns. Hidden items and node_modules are always excluded.", recentCatalogs: "Recent catalogs", noAccount: "No account", noCloud: "No cloud", noChanges: "No file changes", catalog: "Catalog", refreshIndex: "Refresh index", anotherFolder: "Another folder", overview: "Overview", files: "Files", insights: "Insights", fileLocations: "Where files live", bySize: "By size", recentChanges: "Recent changes", sevenDays: "7 days", allFiles: "All files", recent: "Recent", large: "Large", withoutText: "No text", favorites: "Favorites", searchPlaceholder: "Name, folder, or contents…", newestFirst: "Newest first", byName: "By name", largestFirst: "Largest first", denser: "Compact", nothingFound: "Nothing found", nothingFoundHelp: "Try a shorter query or select another file type.", canReclaim: "Reclaimable", downloadReport: "Download report", sinceLastScan: "Since the last scan", exactDuplicates: "Exact duplicates", largestFiles: "Largest files", topEight: "Top 8", needsAttention: "Needs attention", buildingCatalog: "Building catalog…", largeFolderTime: "A large folder may take a little while", stopScan: "Stop scanning", howItWorksEyebrow: "How it works", filesStayYours: "Your files stay yours.", privacyExplanation: "Shelf runs locally and reads only the folder you choose. It never moves, renames, or deletes your files.", chooseFolderStep: "Choose a folder.", chooseFolderStepText: "Use Downloads, Documents, or any full path.", buildCatalogStep: "Shelf builds a catalog.", buildCatalogStepText: "It records names, sizes, dates, and short previews of text files.", findFileStep: "Find what you need.", findFileStepText: "Search works across names, paths, and available text content.", addFavorite: "Add to favorites", tags: "Tags", tagsPlaceholder: "work, receipts, project", note: "Note", notePlaceholder: "Why this file matters or what to do with it", saveNotes: "Save notes", copyPath: "Copy path", revealFile: "Show in file manager", allTypes: "All types", rootFolder: "Catalog root"
+    localOnly: "On this device only", howItWorks: "How does it work?", personalCatalog: "Personal file catalog", heroTitle: "Find what you<br />saved long ago.", heroText: "Shelf reads a folder you choose, builds a tidy catalog, and helps you get back to any file. Nothing is uploaded to the internet.", folderToScan: "Folder to catalog", choose: "Choose…", scanFolder: "Catalog folder", scanExclusions: "Scan exclusions", doNotIndex: "Do not index", exclusionsHelp: "Comma-separated exact folder or file names and extension patterns. Hidden items and node_modules are always excluded.", recentCatalogs: "Recent catalogs", noAccount: "No account", noCloud: "No cloud", noChanges: "No file changes", catalog: "Catalog", refreshIndex: "Refresh index", anotherFolder: "Another folder", overview: "Overview", files: "Files", insights: "Insights", fileLocations: "Where files live", bySize: "By size", recentChanges: "Recent changes", sevenDays: "7 days", allFiles: "All files", recent: "Recent", large: "Large", withoutText: "No text", favorites: "Favorites", searchPlaceholder: "Name, folder, or contents…", newestFirst: "Newest first", byName: "By name", largestFirst: "Largest first", denser: "Compact", nothingFound: "Nothing found", nothingFoundHelp: "Try a shorter query or select another file type.", canReclaim: "Reclaimable", downloadReport: "Download report", sinceLastScan: "Since the last scan", exactDuplicates: "Exact duplicates", largestFiles: "Largest files", topEight: "Top 8", needsAttention: "Needs attention", buildingCatalog: "Building catalog…", largeFolderTime: "A large folder may take a little while", stopScan: "Stop scanning", howItWorksEyebrow: "How it works", filesStayYours: "Your files stay yours.", privacyExplanation: "Shelf runs locally and reads only the folder you choose. Files move only to the system Trash and only after your confirmation.", chooseFolderStep: "Choose a folder.", chooseFolderStepText: "Use Downloads, Documents, or any full path.", buildCatalogStep: "Shelf builds a catalog.", buildCatalogStepText: "It records names, sizes, dates, and short previews of text files.", findFileStep: "Find what you need.", findFileStepText: "Search works across names, paths, and available text content.", addFavorite: "Add to favorites", tags: "Tags", tagsPlaceholder: "work, receipts, project", note: "Note", notePlaceholder: "Why this file matters or what to do with it", saveNotes: "Save notes", copyPath: "Copy path", revealFile: "Show in file manager", allTypes: "All types", rootFolder: "Catalog root"
   }
 };
 
+const cleanupMessages = {
+  ru: { insights: "Очистка", selectDuplicateCopies: "Выбрать лишние копии", trashOnly: "Только в системную корзину", trashOnlyText: "Shelf ничего не стирает навсегда. Перед очисткой вы увидите точный список и общий объём.", moveToTrash: "В корзину", selectedForCleanup: "Выбрано для очистки", spaceToReclaim: "Освободится", clearSelection: "Снять выбор", reviewAndTrash: "Проверить и убрать", cleanupManifest: "Лист очистки", readyForTrash: "Готово к перемещению.", trashAssurance: "Файлы попадут в системную корзину — их можно восстановить средствами macOS или Windows.", cancel: "Отмена", confirmTrash: "Переместить в корзину", keepFile: "Оставить", selectCopy: "Выбрать копию", selectedCopy: "Выбрано", cleanupUnavailable: "Очистка доступна в приложении Shelf", trashSuccess: "Файлы перемещены в корзину", movingToTrash: "Перемещаем в корзину…" },
+  en: { insights: "Cleanup", selectDuplicateCopies: "Select extra copies", trashOnly: "System Trash only", trashOnlyText: "Shelf never erases files permanently. You will review the exact list and total size before cleanup.", moveToTrash: "Move to Trash", selectedForCleanup: "Selected for cleanup", spaceToReclaim: "Space reclaimed", clearSelection: "Clear selection", reviewAndTrash: "Review and remove", cleanupManifest: "Cleanup manifest", readyForTrash: "Ready to move.", trashAssurance: "Files go to the system Trash and can be restored using macOS or Windows.", cancel: "Cancel", confirmTrash: "Move to Trash", keepFile: "Keep", selectCopy: "Select copy", selectedCopy: "Selected", cleanupUnavailable: "Cleanup is available in the Shelf desktop app", trashSuccess: "Files moved to Trash", movingToTrash: "Moving files to Trash…" }
+};
 const typeNames = { "Без расширения": "No extension", "Документ": "Document", "Текст": "Text", "Таблица": "Spreadsheet", "Изображение": "Image", "Аудио": "Audio", "Видео": "Video", "Архив": "Archive", "Установщик": "Installer", "Код": "Code" };
-const t = (key) => messages[state.language][key] || messages.ru[key] || key;
+const t = (key) => cleanupMessages[state.language]?.[key] || messages[state.language][key] || messages.ru[key] || key;
 const locale = () => state.language === "en" ? "en-US" : "ru-RU";
 const displayType = (type) => state.language === "en" ? (typeNames[type] || type) : type;
 const countLabel = (count, singular, pluralForm) => state.language === "en" ? `${count} ${count === 1 ? singular : pluralForm}` : `${count} ${plural(count, singular)}`;
@@ -22,7 +26,7 @@ const elements = {
   suggestions: $("#suggestions"), loading: $("#loading"), toast: $("#toast"), folderTitle: $("#folderTitle"),
   folderPath: $("#folderPath"), stats: $("#stats"), search: $("#search"), typeFilter: $("#typeFilter"),
   sortOrder: $("#sortOrder"), resultCount: $("#resultCount"), scanNote: $("#scanNote"), fileList: $("#fileList"),
-  emptyState: $("#emptyState"), helpDialog: $("#helpDialog"), recentCatalogs: $("#recentCatalogs"), recentList: $("#recentList"),
+  emptyState: $("#emptyState"), helpDialog: $("#helpDialog"), recentCatalogs: $("#recentCatalogs"), recentList: $("#recentList"), cleanupTray: $("#cleanupTray"), trashDialog: $("#trashDialog"),
   overviewView: $("#overviewView"), filesView: $("#filesView"), insightsView: $("#insightsView"), fileDialog: $("#fileDialog")
 };
 
@@ -161,6 +165,7 @@ async function loadCatalog(root) {
 }
 
 function renderWorkspace(data) {
+  state.cleanupSelection = new Set([...state.cleanupSelection].filter((id) => data.files.some((file) => file.id === id)));
   state.collection = "all";
   state.folderFilter = "";
   elements.search.value = "";
@@ -188,6 +193,7 @@ function renderWorkspace(data) {
   renderOverview(data);
   renderCollectionCounts(data.files);
   renderInsights(data);
+  updateCleanupTray();
   elements.intro.hidden = true;
   elements.workspace.hidden = false;
   selectView("overview");
@@ -279,15 +285,23 @@ function suggestionText(item) {
   }[item.id] || item;
 }
 
+function isProtectedCleanupFile(file) {
+  return /\.(app|framework|bundle|plugin|appex)(?:[\\/]|$)/i.test(file.path);
+}
+
 function renderInsights(data) {
-  const groups = data.duplicateGroups || [];
+  const groups = (data.duplicateGroups || []).map((group) => ({ ...group, files: group.files.filter((file) => !isProtectedCleanupFile(file)) })).filter((group) => group.files.length > 1).map((group) => ({ ...group, reclaimable: group.size * (group.files.length - 1) }));
   const suggestions = data.suggestions || [];
-  const issueCount = data.summary.duplicateCount + suggestions.reduce((sum, item) => sum + item.files.length, 0);
+  const safeReclaimable = groups.reduce((sum, group) => sum + group.reclaimable, 0);
+  const safeDuplicateCount = groups.reduce((sum, group) => sum + group.files.length - 1, 0);
+  const issueCount = safeDuplicateCount + suggestions.reduce((sum, item) => sum + item.files.length, 0);
   $("#insightBadge").textContent = issueCount || "";
-  $("#reclaimableSize").textContent = formatBytes(data.summary.reclaimable);
-  $("#reclaimableText").textContent = groups.length ? (state.language === "en" ? `Found ${countLabel(data.summary.duplicateCount, "extra copy", "extra copies")}. Shelf never deletes anything automatically.` : `Найдено ${data.summary.duplicateCount} ${plural(data.summary.duplicateCount, ["лишняя копия", "лишние копии", "лишних копий"])}. Shelf ничего не удаляет автоматически.`) : (state.language === "en" ? "No exact duplicates found — this folder is already tidy." : "Точных дубликатов не найдено — в этой папке уже довольно чисто.");
+  $("#reclaimableSize").textContent = formatBytes(safeReclaimable);
+  $("#reclaimableText").textContent = groups.length ? (state.language === "en" ? `Found ${countLabel(safeDuplicateCount, "extra copy", "extra copies")}. Shelf never deletes anything automatically.` : `Найдено ${safeDuplicateCount} ${plural(safeDuplicateCount, ["лишняя копия", "лишние копии", "лишних копий"])}. Shelf ничего не удаляет автоматически.`) : (state.language === "en" ? "No safe exact duplicates found — app bundles are protected." : "Безопасных точных дубликатов не найдено — пакеты приложений защищены.");
   $("#duplicateSummary").textContent = groups.length ? (state.language === "en" ? countLabel(groups.length, "group", "groups") : `${groups.length} ${plural(groups.length, ["группа", "группы", "групп"])}`) : (state.language === "en" ? "Clean" : "Чисто");
-  $("#duplicateList").innerHTML = groups.length ? groups.map((group) => `<div class="duplicate-group"><div class="duplicate-group-head"><b>${state.language === "en" ? countLabel(group.files.length, "identical file", "identical files") : `${group.files.length} одинаковых файла`}</b><b>−${formatBytes(group.reclaimable)}</b></div>${group.files.map((file) => `<div class="duplicate-file">${escapeHtml(file.relativePath)}</div>`).join("")}</div>`).join("") : `<p class="clean-state">${state.language === "en" ? "Shelf compared same-size files by content and found no exact copies." : "Shelf сравнил файлы одинакового размера по содержимому и не нашёл точных копий."}</p>`;
+  $("#duplicateList").innerHTML = groups.length ? groups.map((group) => `<div class="duplicate-group"><div class="duplicate-group-head"><b>${state.language === "en" ? countLabel(group.files.length, "identical file", "identical files") : `${group.files.length} одинаковых файла`}</b><b>−${formatBytes(group.reclaimable)}</b></div>${group.files.map((file, index) => index === 0
+    ? `<div class="duplicate-file keeper"><span class="duplicate-status">${t("keepFile")}</span><span>${escapeHtml(file.relativePath)}</span><b>${formatBytes(file.size)}</b></div>`
+    : `<button class="duplicate-file cleanup-candidate${state.cleanupSelection.has(file.id) ? " selected" : ""}" type="button" data-cleanup-id="${file.id}" aria-pressed="${state.cleanupSelection.has(file.id)}"><span class="duplicate-status">${state.cleanupSelection.has(file.id) ? t("selectedCopy") : t("selectCopy")}</span><span>${escapeHtml(file.relativePath)}</span><b>${formatBytes(file.size)}</b></button>`).join("")}</div>`).join("") : `<p class="clean-state">${state.language === "en" ? "Shelf compared same-size files by content and found no exact copies." : "Shelf сравнил файлы одинакового размера по содержимому и не нашёл точных копий."}</p>`;
   const largest = [...data.files].sort((a, b) => b.size - a.size).slice(0, 8);
   $("#largeFileList").innerHTML = largest.map((file) => `<button class="large-file" type="button" data-file-id="${file.id}"><b>${escapeHtml(file.name)}</b><span>${formatBytes(file.size)}</span></button>`).join("");
   $("#attentionSummary").textContent = suggestions.length ? (state.language === "en" ? countLabel(suggestions.length, "category", "categories") : `${suggestions.length} ${plural(suggestions.length, ["категория", "категории", "категорий"])}`) : (state.language === "en" ? "All clear" : "Всё спокойно");
@@ -311,6 +325,68 @@ function renderChanges(changes) {
     ...changes.removed.slice(0, 4).map((file) => [file.relativePath, "removed", "−"])
   ];
   $("#changeList").innerHTML = chips.map(([name, kind, sign]) => `<span class="change-chip ${kind}">${sign} ${escapeHtml(name)}</span>`).join("");
+}
+
+function selectedCleanupFiles() {
+  return state.files.filter((file) => state.cleanupSelection.has(file.id) && !isProtectedCleanupFile(file));
+}
+
+function updateCleanupTray() {
+  const files = selectedCleanupFiles();
+  elements.cleanupTray.hidden = files.length === 0;
+  $("#cleanupCount").textContent = new Intl.NumberFormat(locale()).format(files.length);
+  $("#cleanupSize").textContent = formatBytes(files.reduce((sum, file) => sum + file.size, 0));
+  $$("[data-cleanup-id]").forEach((button) => {
+    const selected = state.cleanupSelection.has(button.dataset.cleanupId);
+    button.classList.toggle("selected", selected);
+    button.setAttribute("aria-pressed", String(selected));
+    const status = button.querySelector(".duplicate-status");
+    if (status) status.textContent = selected ? t("selectedCopy") : t("selectCopy");
+  });
+}
+
+function toggleCleanupFile(fileId) {
+  if (!window.shelfDesktop?.canTrash) return showToast(t("cleanupUnavailable"));
+  if (state.cleanupSelection.has(fileId)) state.cleanupSelection.delete(fileId);
+  else if (state.cleanupSelection.size < 100) state.cleanupSelection.add(fileId);
+  updateCleanupTray();
+}
+
+function openTrashDialog(fileIds = null) {
+  if (!window.shelfDesktop?.canTrash) return showToast(t("cleanupUnavailable"));
+  if (fileIds) state.cleanupSelection = new Set(fileIds);
+  const files = selectedCleanupFiles();
+  if (!files.length) return;
+  const totalSize = files.reduce((sum, file) => sum + file.size, 0);
+  $("#trashDialogSize").textContent = formatBytes(totalSize);
+  $("#trashDialogCount").textContent = state.language === "en" ? countLabel(files.length, "file", "files") : `${files.length} ${plural(files.length, ["файл", "файла", "файлов"])}`;
+  $("#trashFileList").innerHTML = files.map((file) => `<div><span>${escapeHtml(file.name)}</span><small>${escapeHtml(file.folder)} · ${formatBytes(file.size)}</small></div>`).join("");
+  updateCleanupTray();
+  elements.trashDialog.showModal();
+}
+
+async function confirmTrash() {
+  const files = selectedCleanupFiles();
+  if (!files.length) return elements.trashDialog.close();
+  const button = $("#confirmTrash");
+  button.disabled = true;
+  button.querySelector("i").textContent = t("movingToTrash");
+  try {
+    const response = await fetch("/api/trash", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ paths: files.map((file) => file.path) }) });
+    const data = await response.json();
+    if (!response.ok && response.status !== 207) throw new Error(data.error);
+    elements.trashDialog.close();
+    if (elements.fileDialog.open) elements.fileDialog.close();
+    state.cleanupSelection.clear();
+    updateCleanupTray();
+    showToast(data.failed?.length ? `${data.trashed.length}/${files.length} · ${t("trashSuccess")}` : t("trashSuccess"));
+    await scan(state.root);
+  } catch (error) {
+    showToast(error.message || (state.language === "en" ? "Could not move files to Trash" : "Не удалось переместить файлы в корзину"));
+  } finally {
+    button.disabled = false;
+    button.querySelector("i").textContent = t("confirmTrash");
+  }
 }
 
 async function applyFilters() {
@@ -378,6 +454,7 @@ function openFileDialog(fileId) {
   $("#fileFavorite").checked = annotation.favorite;
   $("#fileTags").value = annotation.tags.join(", ");
   $("#fileNote").value = annotation.note;
+  $("#trashFile").hidden = !window.shelfDesktop?.canTrash || isProtectedCleanupFile(file);
   elements.fileDialog.showModal();
 }
 
@@ -456,6 +533,22 @@ $("#largeFileList").addEventListener("click", (event) => {
   const button = event.target.closest("button[data-file-id]");
   if (button) openFileDialog(button.dataset.fileId);
 });
+$("#duplicateList").addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-cleanup-id]");
+  if (button) toggleCleanupFile(button.dataset.cleanupId);
+});
+$("#selectDuplicates").addEventListener("click", () => {
+  if (!window.shelfDesktop?.canTrash) return showToast(t("cleanupUnavailable"));
+  const candidates = (state.scanMeta?.duplicateGroups || []).map((group) => group.files.filter((file) => !isProtectedCleanupFile(file))).filter((files) => files.length > 1).flatMap((files) => files.slice(1)).slice(0, 100);
+  state.cleanupSelection = new Set(candidates.map((file) => file.id));
+  renderInsights(state.scanMeta);
+  updateCleanupTray();
+});
+$("#clearCleanup").addEventListener("click", () => {
+  state.cleanupSelection.clear();
+  updateCleanupTray();
+});
+$("#reviewCleanup").addEventListener("click", () => openTrashDialog());
 $("#activityList").addEventListener("click", (event) => {
   const button = event.target.closest("button[data-file-id]");
   if (button) openFileDialog(button.dataset.fileId);
@@ -501,6 +594,12 @@ $("#refreshScan").addEventListener("click", () => scan(state.root));
 $("#helpButton").addEventListener("click", () => elements.helpDialog.showModal());
 $("#closeHelp").addEventListener("click", () => elements.helpDialog.close());
 $("#closeFile").addEventListener("click", () => elements.fileDialog.close());
+$("#trashFile").addEventListener("click", () => {
+  if (state.selectedFile) openTrashDialog([state.selectedFile.id]);
+});
+$("#closeTrash").addEventListener("click", () => elements.trashDialog.close());
+$("#cancelTrash").addEventListener("click", () => elements.trashDialog.close());
+$("#confirmTrash").addEventListener("click", confirmTrash);
 $("#revealFile").addEventListener("click", async () => {
   if (!state.selectedFile) return;
   const response = await fetch("/api/reveal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ path: state.selectedFile.path }) });
@@ -536,6 +635,7 @@ $("#cancelScan").addEventListener("click", async () => {
   await fetch("/api/scan-cancel", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: state.activeScanId }) });
 });
 elements.helpDialog.addEventListener("click", (event) => { if (event.target === elements.helpDialog) elements.helpDialog.close(); });
+elements.trashDialog.addEventListener("click", (event) => { if (event.target === elements.trashDialog) elements.trashDialog.close(); });
 document.addEventListener("keydown", (event) => {
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k" && !elements.workspace.hidden) {
     event.preventDefault();
@@ -548,4 +648,8 @@ document.addEventListener("keydown", (event) => {
 });
 
 applyStaticTranslations();
+if (!window.shelfDesktop?.canTrash) {
+  $("#trashFile").hidden = true;
+  $("#selectDuplicates").hidden = true;
+}
 loadDefaults().catch(() => showToast(state.language === "en" ? "Could not load quick folders" : "Не удалось загрузить быстрые папки"));

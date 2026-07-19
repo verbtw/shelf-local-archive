@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const path = require("node:path");
 const os = require("node:os");
 const fs = require("node:fs/promises");
-const { expandHome, fileType, matchesIgnorePattern, buildFtsQuery, scanDirectory, findDuplicates, buildSuggestions, buildChangeSet, normalizeAnnotation, annotationSearchText, summary } = require("../server");
+const { expandHome, fileType, matchesIgnorePattern, isProtectedBundlePath, buildFtsQuery, scanDirectory, findDuplicates, buildSuggestions, buildChangeSet, normalizeAnnotation, annotationSearchText, summary, startServer } = require("../server");
 
 test("expandHome expands a tilde path", () => {
   assert.equal(expandHome("~/Downloads"), path.join(os.homedir(), "Downloads"));
@@ -19,6 +19,23 @@ test("ignore patterns support exact names and extension masks", () => {
   assert.equal(matchesIgnorePattern("dist", ["dist", "*.tmp"]), true);
   assert.equal(matchesIgnorePattern("cache.TMP", ["dist", "*.tmp"]), true);
   assert.equal(matchesIgnorePattern("document.pdf", ["dist", "*.tmp"]), false);
+});
+
+test("application bundles are protected from indexing and cleanup", async () => {
+  assert.equal(isProtectedBundlePath("/Downloads/Editor.app/Contents/file.bin"), true);
+  assert.equal(isProtectedBundlePath("C:\\Tools\\Widget.plugin\\data.bin"), true);
+  assert.equal(isProtectedBundlePath("/Downloads/archive.zip"), false);
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), "shelf-bundle-"));
+  const bundle = path.join(directory, "Editor.app", "Contents");
+  await fs.mkdir(bundle, { recursive: true });
+  await fs.writeFile(path.join(bundle, "required.bin"), "required");
+  try {
+    const result = await scanDirectory(directory);
+    assert.equal(result.files.length, 0);
+    assert.equal(result.scanStats.ignored, 1);
+  } finally {
+    await fs.rm(directory, { recursive: true, force: true });
+  }
 });
 
 test("FTS query tokenizes user text into safe prefix terms", () => {
@@ -117,6 +134,25 @@ test("scanDirectory can be cancelled between filesystem steps", async () => {
   try {
     await assert.rejects(scanDirectory(directory, [], { isCancelled: () => true }), (error) => error.code === "SCAN_CANCELLED");
   } finally {
+    await fs.rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("trash endpoint accepts only indexed files and delegates recoverable removal", async () => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), "shelf-trash-"));
+  const filePath = path.join(directory, "remove-me.txt");
+  await fs.writeFile(filePath, "temporary");
+  const started = await startServer(0, { trashItem: (target) => fs.rename(target, `${target}.trashed`) });
+  try {
+    const scanResponse = await fetch(`${started.url}/api/scan`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ directory }) });
+    assert.equal(scanResponse.status, 200);
+    const trashResponse = await fetch(`${started.url}/api/trash`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ paths: [filePath] }) });
+    assert.equal(trashResponse.status, 200);
+    assert.equal((await trashResponse.json()).trashed[0], filePath);
+    await assert.rejects(fs.access(filePath));
+    await fs.access(`${filePath}.trashed`);
+  } finally {
+    await new Promise((resolve) => started.server.close(resolve));
     await fs.rm(directory, { recursive: true, force: true });
   }
 });

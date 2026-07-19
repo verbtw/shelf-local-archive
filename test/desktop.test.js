@@ -12,10 +12,13 @@ test("desktop entrypoints and packaged files exist", () => {
 
 test("Electron security defaults stay enabled", () => {
   const main = fs.readFileSync(path.resolve(__dirname, "../desktop/main.js"), "utf8");
+  const preload = fs.readFileSync(path.resolve(__dirname, "../desktop/preload.js"), "utf8");
   assert.match(main, /contextIsolation:\s*true/);
   assert.match(main, /nodeIntegration:\s*false/);
   assert.match(main, /sandbox:\s*true/);
   assert.match(main, /setWindowOpenHandler\(\(\) => \(\{ action: "deny" \}\)\)/);
+  assert.match(main, /shell\.trashItem/);
+  assert.match(preload, /canTrash:\s*true/);
 });
 
 test("builder config produces native platform artifacts", () => {
@@ -35,6 +38,7 @@ test("release checksum script is present", () => {
   const pkg = require("../package.json");
   assert.equal(pkg.scripts["release:checksums"], "node scripts/checksums.js");
   assert.equal(fs.existsSync(path.resolve(__dirname, "../scripts/checksums.js")), true);
+  assert.match(fs.readFileSync(path.resolve(__dirname, "../scripts/checksums.js"), "utf8"), /artifactPrefix/);
 });
 
 test("desktop UI ships Russian and English localization", () => {
@@ -45,4 +49,13 @@ test("desktop UI ships Russian and English localization", () => {
   assert.match(app, /localStorage\.setItem\("shelf\.language"/);
   assert.match(app, /ru:\s*\{/);
   assert.match(app, /en:\s*\{/);
+});
+
+test("cleanup UI requires review before moving files to Trash", () => {
+  const html = fs.readFileSync(path.resolve(__dirname, "../public/index.html"), "utf8");
+  const app = fs.readFileSync(path.resolve(__dirname, "../public/app.js"), "utf8");
+  assert.match(html, /id="cleanupTray"/);
+  assert.match(html, /id="trashDialog"/);
+  assert.match(html, /id="confirmTrash"/);
+  assert.match(app, /fetch\("\/api\/trash"/);
 });

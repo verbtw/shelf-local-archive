@@ -4,6 +4,8 @@ const { createHash } = require("node:crypto");
 
 const releaseDir = path.resolve(__dirname, "../release");
 const supported = new Set([".dmg", ".zip", ".exe"]);
+const { version } = require("../package.json");
+const artifactPrefix = `Shelf-${version}-`;
 
 if (!fs.existsSync(releaseDir)) {
   console.error("Каталог release не найден. Сначала соберите приложение.");
@@ -11,7 +13,7 @@ if (!fs.existsSync(releaseDir)) {
 }
 
 const artifacts = fs.readdirSync(releaseDir, { withFileTypes: true })
-  .filter((entry) => entry.isFile() && supported.has(path.extname(entry.name)) && !entry.name.startsWith("."))
+  .filter((entry) => entry.isFile() && entry.name.startsWith(artifactPrefix) && supported.has(path.extname(entry.name)))
   .map((entry) => entry.name)
   .sort();
 

@@ -1,5 +1,5 @@
 const path = require("node:path");
-const { app, BrowserWindow, dialog, ipcMain, Menu } = require("electron");
+const { app, BrowserWindow, dialog, ipcMain, Menu, shell } = require("electron");
 
 const APP_NAME = "Shelf";
 let mainWindow;
@@ -105,7 +105,7 @@ app.whenReady().then(async () => {
 
   ipcMain.handle("shelf:select-directory", chooseDirectory);
   const { startServer } = require("../server");
-  const started = await startServer(0);
+  const started = await startServer(0, { trashItem: (filePath) => shell.trashItem(filePath) });
   shelfServer = started.server;
   createMenu();
   await createWindow(started.url);

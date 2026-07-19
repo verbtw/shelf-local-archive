@@ -2,6 +2,7 @@ const { contextBridge, ipcRenderer } = require("electron");
 
 contextBridge.exposeInMainWorld("shelfDesktop", {
   platform: process.platform,
+  canTrash: true,
   selectDirectory: () => ipcRenderer.invoke("shelf:select-directory"),
   onChooseDirectory: (callback) => {
     const listener = () => callback();

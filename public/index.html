@@ -75,7 +75,7 @@
           <div class="view-switch" role="tablist" aria-label="Режим просмотра">
             <button class="active" type="button" role="tab" aria-selected="true" data-view="overview" data-i18n="overview">Обзор</button>
             <button type="button" role="tab" aria-selected="false" data-view="files" data-i18n="files">Файлы</button>
-            <button type="button" role="tab" aria-selected="false" data-view="insights"><i data-i18n="insights">Разбор</i> <span id="insightBadge"></span></button>
+            <button type="button" role="tab" aria-selected="false" data-view="insights"><i data-i18n="insights">Очистка</i> <span id="insightBadge"></span></button>
           </div>
 
           <div class="overview-view" id="overviewView">
@@ -137,7 +137,14 @@
                 <strong id="reclaimableSize">0 Б</strong>
                 <p id="reclaimableText">Точных дубликатов не найдено.</p>
               </div>
-              <button class="export-button" id="exportReport" type="button"><i data-i18n="downloadReport">Скачать отчёт</i> <span>↓</span></button>
+              <div class="insight-actions">
+                <button class="cleanup-start" id="selectDuplicates" type="button"><i data-i18n="selectDuplicateCopies">Выбрать лишние копии</i><span>＋</span></button>
+                <button class="export-button" id="exportReport" type="button"><i data-i18n="downloadReport">Скачать отчёт</i> <span>↓</span></button>
+              </div>
+            </div>
+            <div class="safety-ledger">
+              <span class="safety-mark">↘</span>
+              <div><b data-i18n="trashOnly">Только в системную корзину</b><p data-i18n="trashOnlyText">Shelf ничего не стирает навсегда. Перед очисткой вы увидите точный список и общий объём.</p></div>
             </div>
             <section class="change-ledger" id="changeLedger">
               <div class="section-title"><h3 data-i18n="sinceLastScan">С последнего сканирования</h3><span id="changeStatus"></span></div>
@@ -174,7 +181,7 @@
       <button class="dialog-close" id="closeHelp" aria-label="Закрыть">×</button>
       <p class="eyebrow" data-i18n="howItWorksEyebrow">Принцип работы</p>
       <h2 data-i18n="filesStayYours">Ваши файлы остаются вашими.</h2>
-      <p data-i18n="privacyExplanation">Shelf запускается локально и читает только ту папку, которую вы указали. Первая версия не перемещает, не переименовывает и не удаляет файлы.</p>
+      <p data-i18n="privacyExplanation">Shelf запускается локально и читает только ту папку, которую вы указали. Файлы перемещаются только в системную корзину и только после вашего подтверждения.</p>
       <ol>
         <li><b data-i18n="chooseFolderStep">Вы выбираете папку.</b><span data-i18n="chooseFolderStepText">Можно указать Downloads, Documents или любой полный путь.</span></li>
         <li><b data-i18n="buildCatalogStep">Shelf строит каталог.</b><span data-i18n="buildCatalogStepText">Сохраняются названия, размеры, даты и короткие превью текстовых файлов.</span></li>
@@ -202,6 +209,27 @@
       <div class="file-dialog-actions">
         <button class="copy-button" id="copyPath" type="button" data-i18n="copyPath">Скопировать путь</button>
         <button class="reveal-button" id="revealFile" type="button"><i data-i18n="revealFile">Показать в Finder</i> <span>↗</span></button>
+        <button class="trash-file-button" id="trashFile" type="button"><i data-i18n="moveToTrash">В корзину</i><span>⌫</span></button>
+      </div>
+    </dialog>
+
+    <aside class="cleanup-tray" id="cleanupTray" hidden aria-live="polite">
+      <div class="tray-ticket"><span data-i18n="selectedForCleanup">Выбрано для очистки</span><b id="cleanupCount">0</b></div>
+      <div class="tray-size"><span data-i18n="spaceToReclaim">Освободится</span><strong id="cleanupSize">0 Б</strong></div>
+      <button class="tray-clear" id="clearCleanup" type="button" data-i18n="clearSelection">Снять выбор</button>
+      <button class="tray-trash" id="reviewCleanup" type="button"><i data-i18n="reviewAndTrash">Проверить и убрать</i><span>→</span></button>
+    </aside>
+
+    <dialog class="trash-dialog" id="trashDialog">
+      <button class="dialog-close" id="closeTrash" aria-label="Закрыть">×</button>
+      <p class="eyebrow" data-i18n="cleanupManifest">Лист очистки</p>
+      <h2 data-i18n="readyForTrash">Готово к перемещению.</h2>
+      <div class="trash-total"><strong id="trashDialogSize">0 Б</strong><span id="trashDialogCount"></span></div>
+      <div class="trash-file-list" id="trashFileList"></div>
+      <p class="trash-assurance" data-i18n="trashAssurance">Файлы попадут в системную корзину — их можно восстановить средствами macOS или Windows.</p>
+      <div class="trash-dialog-actions">
+        <button id="cancelTrash" type="button" data-i18n="cancel">Отмена</button>
+        <button id="confirmTrash" type="button"><i data-i18n="confirmTrash">Переместить в корзину</i><span>⌫</span></button>
       </div>
     </dialog>
     <script src="/app.js"></script>

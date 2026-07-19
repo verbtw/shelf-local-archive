@@ -63,6 +63,7 @@ db.exec(`
 const activePaths = new Set();
 const execFileAsync = promisify(execFile);
 const scanJobs = new Map();
+let trashItemHandler = null;
 
 const TYPE_MAP = {
   pdf: "PDF",
@@ -159,6 +160,10 @@ function matchesIgnorePattern(name, patterns) {
   });
 }
 
+function isProtectedBundlePath(filePath) {
+  return /\.(app|framework|bundle|plugin|appex)(?:[\\/]|$)/i.test(filePath);
+}
+
 async function scanDirectory(root, previousFiles = [], options = {}) {
   const files = [];
   const skipped = [];
@@ -197,6 +202,10 @@ async function scanDirectory(root, previousFiles = [], options = {}) {
       const fullPath = path.join(dir, entry.name);
       if (entry.isSymbolicLink()) continue;
       if (entry.isDirectory()) {
+        if (isProtectedBundlePath(fullPath)) {
+          ignored += 1;
+          continue;
+        }
         if (depth < MAX_DEPTH) queue.push({ dir: fullPath, depth: depth + 1 });
         continue;
       }
@@ -328,7 +337,7 @@ function summary(files, duplicateGroups = []) {
     byType,
     duplicateCount: duplicateGroups.reduce((sum, group) => sum + group.files.length - 1, 0),
     reclaimable: duplicateGroups.reduce((sum, group) => sum + group.reclaimable, 0),
-    searchableCount: files.filter((file) => file.searchText).length,
+    searchableCount: files.filter((file) => file.contentSource).length,
     pdfSearchableCount: files.filter((file) => file.contentSource === "pdf").length
   };
 }
@@ -383,6 +392,24 @@ function toPublicPayload(payload) {
       removed: payload.changes.removed.map(publicFile)
     } : null
   };
+}
+
+function sanitizeProtectedBundles(payload) {
+  const unsafePaths = new Set(payload.files.filter((file) => isProtectedBundlePath(file.path)).map((file) => file.path));
+  if (!unsafePaths.size) return { payload, unsafePaths };
+  const files = payload.files.filter((file) => !unsafePaths.has(file.path));
+  const duplicateGroups = (payload.duplicateGroups || []).map((group) => {
+    const groupFiles = group.files.filter((file) => !unsafePaths.has(file.path));
+    return { ...group, files: groupFiles, reclaimable: group.size * Math.max(0, groupFiles.length - 1) };
+  }).filter((group) => group.files.length > 1);
+  const suggestions = (payload.suggestions || []).map((item) => ({ ...item, files: item.files.filter((file) => !unsafePaths.has(file.path)) })).filter((item) => item.files.length);
+  const changes = payload.changes ? {
+    ...payload.changes,
+    added: (payload.changes.added || []).filter((file) => !unsafePaths.has(file.path)),
+    modified: (payload.changes.modified || []).filter((file) => !unsafePaths.has(file.path)),
+    removed: (payload.changes.removed || []).filter((file) => !unsafePaths.has(file.path))
+  } : null;
+  return { payload: { ...payload, files, duplicateGroups, suggestions, changes, summary: summary(files, duplicateGroups) }, unsafePaths };
 }
 
 function annotationsForRoot(root) {
@@ -500,7 +527,16 @@ const server = http.createServer(async (req, res) => {
     const root = expandHome(new URL(req.url, `http://${req.headers.host}`).searchParams.get("root"));
     const row = db.prepare("SELECT payload FROM catalogs WHERE root = ?").get(root);
     if (!row) return sendJson(res, 404, { error: "Сохранённый каталог не найден" });
-    const payload = JSON.parse(row.payload);
+    const sanitized = sanitizeProtectedBundles(JSON.parse(row.payload));
+    const payload = sanitized.payload;
+    if (sanitized.unsafePaths.size) {
+      for (const filePath of sanitized.unsafePaths) {
+        const indexed = db.prepare("SELECT id FROM indexed_files WHERE catalog_root = ? AND path = ?").all(root, filePath);
+        for (const file of indexed) db.prepare("DELETE FROM file_search WHERE catalog_root = ? AND id = ?").run(root, file.id);
+        db.prepare("DELETE FROM indexed_files WHERE catalog_root = ? AND path = ?").run(root, filePath);
+      }
+      db.prepare("UPDATE catalogs SET file_count = ?, total_size = ?, payload = ? WHERE root = ?").run(payload.summary.count, payload.summary.totalSize, JSON.stringify(payload), root);
+    }
     payload.annotations = annotationsForRoot(root);
     activePaths.clear();
     payload.files.forEach((file) => activePaths.add(file.path));
@@ -546,6 +582,47 @@ const server = http.createServer(async (req, res) => {
         sendJson(res, 200, { ...annotation, updatedAt });
       } catch (error) {
         sendJson(res, 400, { error: "Не удалось сохранить пометки", detail: error.message });
+      }
+    });
+    return;
+  }
+
+  if (req.method === "POST" && req.url === "/api/trash") {
+    let body = "";
+    req.on("data", (chunk) => { body += chunk; });
+    req.on("end", async () => {
+      try {
+        if (!trashItemHandler) return sendJson(res, 501, { error: "Перемещение в корзину доступно в приложении Shelf" });
+        const input = JSON.parse(body || "{}");
+        const paths = [...new Set(Array.isArray(input.paths) ? input.paths : [])];
+        if (!paths.length || paths.length > 100) return sendJson(res, 400, { error: "Выберите от 1 до 100 файлов" });
+        if (paths.some((filePath) => typeof filePath !== "string" || !activePaths.has(filePath) || isProtectedBundlePath(filePath))) {
+          return sendJson(res, 403, { error: "Один из файлов не входит в открытый каталог" });
+        }
+        const trashed = [];
+        const failed = [];
+        for (const filePath of paths) {
+          try {
+            await fs.access(filePath);
+            await trashItemHandler(filePath);
+            activePaths.delete(filePath);
+            trashed.push(filePath);
+          } catch (error) {
+            failed.push({ path: filePath, error: error.code || error.message });
+          }
+        }
+        if (!trashed.length) return sendJson(res, 409, { error: "Не удалось переместить выбранные файлы в корзину", failed });
+        const removeIndexed = db.prepare("DELETE FROM indexed_files WHERE path = ?");
+        const removeAnnotations = db.prepare("DELETE FROM file_annotations WHERE path = ?");
+        for (const filePath of trashed) {
+          const rows = db.prepare("SELECT catalog_root AS root, id FROM indexed_files WHERE path = ?").all(filePath);
+          for (const row of rows) db.prepare("DELETE FROM file_search WHERE catalog_root = ? AND id = ?").run(row.root, row.id);
+          removeIndexed.run(filePath);
+          removeAnnotations.run(filePath);
+        }
+        sendJson(res, failed.length ? 207 : 200, { trashed, failed });
+      } catch (error) {
+        sendJson(res, 400, { error: "Не удалось обработать очистку", detail: error.message });
       }
     });
     return;
@@ -635,7 +712,8 @@ const server = http.createServer(async (req, res) => {
   sendJson(res, 405, { error: "Метод не поддерживается" });
 });
 
-function startServer(port = PORT) {
+function startServer(port = PORT, options = {}) {
+  trashItemHandler = typeof options.trashItem === "function" ? options.trashItem : null;
   return new Promise((resolve, reject) => {
     const onError = (error) => reject(error);
     server.once("error", onError);
@@ -660,4 +738,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { expandHome, fileType, matchesIgnorePattern, buildFtsQuery, scanDirectory, findDuplicates, buildSuggestions, buildChangeSet, normalizeAnnotation, annotationSearchText, summary, server, startServer };
+module.exports = { expandHome, fileType, matchesIgnorePattern, isProtectedBundlePath, buildFtsQuery, scanDirectory, findDuplicates, buildSuggestions, buildChangeSet, normalizeAnnotation, annotationSearchText, summary, server, startServer };
